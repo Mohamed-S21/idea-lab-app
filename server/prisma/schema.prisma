@@ -1,0 +1,138 @@
+// Database schema. Each model becomes a table in Supabase Postgres.
+// The connection URL is in prisma.config.js, not here (Prisma 7).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  MEMBER
+  ADMIN
+}
+
+enum Language {
+  EN
+  FR
+}
+
+enum EventType {
+  WORKSHOP
+  HACKATHON
+  TALK
+  MEETUP
+  COMPETITION
+  OTHER
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+enum RegistrationStatus {
+  REGISTERED
+  WAITLISTED
+  CANCELLED
+}
+
+enum ApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+// A person with an account. The member code (IDL-0001) is computed from the id.
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  role         Role     @default(MEMBER)
+  isActive     Boolean  @default(true)
+  language     Language @default(EN)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions             Session[]
+  registrations        Registration[]
+  application          Application?   @relation("ApplicationOwner")
+  reviewedApplications Application[]  @relation("ApplicationReviewer")
+}
+
+// One row per login session (used by our express-session store).
+// userId lets us log a user out everywhere (password reset, deactivation).
+model Session {
+  sid       String   @id
+  data      Json
+  expiresAt DateTime
+  userId    Int?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+  @@index([userId])
+}
+
+// A club event. Every text exists in English and French.
+// startsAt can be empty: the site then shows "Date to be announced".
+// capacity empty = no limit.
+model Event {
+  id            Int         @id @default(autoincrement())
+  titleEn       String      @default("")
+  titleFr       String      @default("")
+  type          EventType   @default(WORKSHOP)
+  descriptionEn String      @default("")
+  descriptionFr String      @default("")
+  agendaEn      String      @default("")
+  agendaFr      String      @default("")
+  place         String      @default("")
+  startsAt      DateTime?
+  endsAt        DateTime?
+  capacity      Int?
+  status        EventStatus @default(DRAFT)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  registrations Registration[]
+
+  @@index([status, startsAt])
+}
+
+// A member's place in an event. queuedAt gives the order of the waiting list.
+model Registration {
+  id        Int                @id @default(autoincrement())
+  eventId   Int
+  userId    Int
+  status    RegistrationStatus @default(REGISTERED)
+  queuedAt  DateTime           @default(now())
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([eventId, status, queuedAt])
+}
+
+// A request to join the club. One per user (userId is unique).
+model Application {
+  id           Int               @id @default(autoincrement())
+  userId       Int               @unique
+  program      String            @default("")
+  motivation   String
+  skills       String            @default("")
+  status       ApplicationStatus @default(PENDING)
+  reviewedAt   DateTime?
+  reviewedById Int?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  user       User  @relation("ApplicationOwner", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User? @relation("ApplicationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+}

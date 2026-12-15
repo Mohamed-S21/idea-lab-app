@@ -1,0 +1,40 @@
+// Reads the environment variables once, checks the required ones,
+// and exports them as one object so the rest of the code never reads process.env.
+import { existsSync } from "node:fs";
+
+// On my computer the values come from server/.env. On Render, from the dashboard.
+if (existsSync(".env")) {
+  process.loadEnvFile(".env");
+}
+
+function required(name) {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Missing environment variable: ${name} (see server/.env.example)`);
+  }
+  return value;
+}
+
+function number(name, fallback) {
+  const value = Number(process.env[name]);
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+}
+
+const isProduction = process.env.NODE_ENV === "production";
+
+export const env = {
+  isProduction,
+  port: number("PORT", 4000),
+  clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
+
+  databaseUrl: required("DATABASE_URL"),
+  databaseCaPath: process.env.DATABASE_CA_PATH || "./certs/supabase-ca.crt",
+
+  sessionSecret: required("SESSION_SECRET"),
+  sessionMinutes: number("SESSION_MINUTES", 120),
+};
+
+// A short or default secret would make the cookie signature easy to guess.
+if (env.sessionSecret.length < 32) {
+  throw new Error("SESSION_SECRET must be at least 32 characters long.");
+}
