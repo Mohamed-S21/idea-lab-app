@@ -27,10 +27,12 @@ export function Header() {
     }
   }
 
+  // Leave the page first: if we stayed on a protected page (like /admin),
+  // its guard would send us to /login as soon as the user becomes null.
   async function handleLogout() {
     closeMenu();
-    await logout();
     navigate("/");
+    await logout();
   }
 
   return (
