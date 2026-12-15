@@ -6,6 +6,14 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { api } from "../api/client.js";
 
+const PUBLIC_LINKS = [
+  { to: "/", label: "nav.home" },
+  { to: "/events", label: "nav.events" },
+  { to: "/about", label: "nav.about" },
+  { to: "/team", label: "nav.team" },
+  { to: "/gallery", label: "nav.gallery" },
+];
+
 export function Header() {
   const { user, logout } = useAuth();
   const { language, setLanguage, t } = useLanguage();
@@ -58,11 +66,13 @@ export function Header() {
           aria-label={t("nav.mainNavigation")}
         >
           <ul className="nav-links">
-            <li>
-              <NavLink to="/" end onClick={closeMenu}>
-                {t("nav.home")}
-              </NavLink>
-            </li>
+            {PUBLIC_LINKS.map((link) => (
+              <li key={link.to}>
+                <NavLink to={link.to} end={link.to === "/"} onClick={closeMenu}>
+                  {t(link.label)}
+                </NavLink>
+              </li>
+            ))}
             {user && (
               <li>
                 <NavLink to="/dashboard" onClick={closeMenu}>

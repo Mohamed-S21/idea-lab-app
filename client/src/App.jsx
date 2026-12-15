@@ -3,11 +3,20 @@ import { Route, Routes } from "react-router";
 import { Layout } from "./components/Layout.jsx";
 import { RequireAdmin, RequireAuth } from "./auth/RouteGuards.jsx";
 import { HomePage } from "./pages/public/HomePage.jsx";
+import { AboutPage } from "./pages/public/AboutPage.jsx";
+import { TeamPage } from "./pages/public/TeamPage.jsx";
+import { GalleryPage } from "./pages/public/GalleryPage.jsx";
+import { EventsPage } from "./pages/public/EventsPage.jsx";
+import { EventDetailsPage } from "./pages/public/EventDetailsPage.jsx";
 import { NotFoundPage } from "./pages/public/NotFoundPage.jsx";
 import { LoginPage } from "./pages/account/LoginPage.jsx";
 import { RegisterPage } from "./pages/account/RegisterPage.jsx";
 import { DashboardPage } from "./pages/member/DashboardPage.jsx";
+import { ApplyPage } from "./pages/member/ApplyPage.jsx";
 import { AdminHomePage } from "./pages/admin/AdminHomePage.jsx";
+import { AdminEventsPage } from "./pages/admin/AdminEventsPage.jsx";
+import { AdminEventFormPage } from "./pages/admin/AdminEventFormPage.jsx";
+import { AdminApplicationsPage } from "./pages/admin/AdminApplicationsPage.jsx";
 
 export function App() {
   return (
@@ -15,17 +24,27 @@ export function App() {
       <Route element={<Layout />}>
         {/* Public pages */}
         <Route index element={<HomePage />} />
+        <Route path="about" element={<AboutPage />} />
+        <Route path="team" element={<TeamPage />} />
+        <Route path="gallery" element={<GalleryPage />} />
+        <Route path="events" element={<EventsPage />} />
+        <Route path="events/:id" element={<EventDetailsPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
 
         {/* Logged-in members */}
         <Route element={<RequireAuth />}>
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="apply" element={<ApplyPage />} />
         </Route>
 
         {/* Admins only */}
         <Route element={<RequireAdmin />}>
           <Route path="admin" element={<AdminHomePage />} />
+          <Route path="admin/events" element={<AdminEventsPage />} />
+          <Route path="admin/events/new" element={<AdminEventFormPage />} />
+          <Route path="admin/events/:id" element={<AdminEventFormPage />} />
+          <Route path="admin/applications" element={<AdminApplicationsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
