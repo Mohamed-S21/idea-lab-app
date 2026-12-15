@@ -2,6 +2,7 @@
 import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
+const ONE_HOUR = 60 * 60 * 1000;
 
 // Same error shape as the rest of the API.
 function tooMany(req, res) {
@@ -22,9 +23,9 @@ function emailOf(req) {
 
 // keyGenerator decides "who" is counted.
 // onlyFailures: a successful login does not use up the limit.
-function limiter(limit, keyGenerator, { onlyFailures = false } = {}) {
+function limiter(limit, keyGenerator, { onlyFailures = false, windowMs = FIFTEEN_MINUTES } = {}) {
   return rateLimit({
-    windowMs: FIFTEEN_MINUTES,
+    windowMs,
     limit, // max requests per key in the window
     keyGenerator,
     skipSuccessfulRequests: onlyFailures,
@@ -34,14 +35,16 @@ function limiter(limit, keyGenerator, { onlyFailures = false } = {}) {
   });
 }
 
-// Login, two limits that count only FAILED attempts:
+// Login, three limits that count only FAILED attempts:
 // - per IP: one machine trying many accounts;
-// - per IP + email: one machine trying one account.
-// We do not count per email alone: otherwise anyone could block YOUR login
-// by typing your email 10 times with a wrong password.
+// - per IP + email: one machine trying one account (low limit);
+// - per email alone: many machines trying one account. This limit is high
+//   (50 per hour) on purpose: a low one would let anyone block YOUR login
+//   just by typing your email with wrong passwords.
 export const loginLimiter = [
   limiter(30, ipKey, { onlyFailures: true }),
   limiter(10, (req) => `${ipKey(req)}|${emailOf(req)}`, { onlyFailures: true }),
+  limiter(50, (req) => `email:${emailOf(req)}`, { onlyFailures: true, windowMs: ONE_HOUR }),
 ];
 
 export const registerLimiter = limiter(5, ipKey);
