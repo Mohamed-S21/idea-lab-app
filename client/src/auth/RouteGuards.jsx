@@ -39,5 +39,9 @@ export function safeNextPath(value) {
 
   const url = new URL(value, window.location.origin);
   if (url.origin !== window.location.origin) return fallback;
-  return url.pathname + url.search + url.hash;
+
+  // Check the result too: the parser may clean "/.//evil.com" into "//evil.com".
+  const path = url.pathname + url.search + url.hash;
+  if (path.startsWith("//") || path.includes("\\")) return fallback;
+  return path;
 }
