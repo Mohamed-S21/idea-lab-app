@@ -33,6 +33,15 @@ authRouter.post("/register", registerLimiter, async (req, res) => {
   const password = check.password("password");
   check.done();
 
+  // Check first: a failed INSERT would still use up a number of the id sequence,
+  // and the member codes (IDL-0003...) would get gaps.
+  const emailTaken = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+  if (emailTaken) {
+    throw new AppError(409, "EMAIL_TAKEN", "An account already uses this email.", {
+      email: "EMAIL_TAKEN",
+    });
+  }
+
   const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
   let user;
   try {
@@ -40,6 +49,7 @@ authRouter.post("/register", registerLimiter, async (req, res) => {
       data: { firstName, lastName, email, passwordHash, language: readLanguage(req.body.language) },
     });
   } catch (error) {
+    // Still possible if two people register the same email at the same moment.
     if (error.code === "P2002") {
       throw new AppError(409, "EMAIL_TAKEN", "An account already uses this email.", {
         email: "EMAIL_TAKEN",
