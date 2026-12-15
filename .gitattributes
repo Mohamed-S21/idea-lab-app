@@ -1,0 +1,5 @@
+# Keep LF line endings in the repository (Render runs on Linux).
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.crt text eol=lf
