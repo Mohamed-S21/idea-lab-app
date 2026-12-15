@@ -1,0 +1,93 @@
+/* base.css: colours, fonts and default styles of HTML elements. */
+
+/* Colours from my midterm (taken from the logo).
+   Yellow is only an accent: never yellow text on a white background (too little contrast). */
+:root {
+  --color-primary: #021782; /* logo blue */
+  --color-primary-dark: #010f57;
+  --color-accent: #fdc021; /* logo yellow */
+  --color-bg: #f5f6fa; /* light page background */
+  --color-text: #1a1a2e; /* body text */
+  --color-white: #ffffff;
+  --color-muted: #4a4d63; /* secondary text, still readable on white */
+  --color-border: #d9dce8;
+  --color-error: #b3261e;
+  --color-error-bg: #fdecea;
+  --color-success: #1b6e3a;
+  --color-success-bg: #e6f4ea;
+
+  --radius: 10px;
+  --shadow: 0 2px 10px rgba(2, 23, 130, 0.08);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* border-box: padding and border are counted inside the width. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+/* The page fills the screen and the footer stays at the bottom. */
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+main:focus {
+  outline: none;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--color-primary);
+  line-height: 1.25;
+  margin-top: 0;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+/* A visible focus ring, so keyboard users always see where they are. */
+:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Respect people who ask their system for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
