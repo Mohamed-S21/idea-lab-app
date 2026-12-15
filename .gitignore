@@ -1,0 +1,20 @@
+# Dependencies and builds
+node_modules/
+dist/
+.vercel/
+
+# Secrets: never commit real environment files
+.env
+.env.*
+!.env.example
+
+# Personal study notes (written in phase 9)
+KNOW_YOUR_APP.md
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# Local editor and assistant settings
+.claude/
