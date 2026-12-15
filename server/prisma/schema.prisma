@@ -121,10 +121,13 @@ model Registration {
 }
 
 // A request to join the club. One per user (userId is unique).
+// interest: ENTREPRENEURSHIP, TECH, DESIGN or COMMUNICATION (checked by the server).
 model Application {
   id           Int               @id @default(autoincrement())
   userId       Int               @unique
   program      String            @default("")
+  studyYear    Int?
+  interest     String            @default("")
   motivation   String
   skills       String            @default("")
   status       ApplicationStatus @default(PENDING)
