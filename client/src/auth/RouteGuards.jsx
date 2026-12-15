@@ -29,10 +29,15 @@ export function RequireAdmin() {
   return <Outlet />;
 }
 
-// Only accept a local path for "next" (never another website: open redirect).
+// Only accept a page of THIS site for "next" (never another website: open redirect).
+// The browser's URL parser decides, so tricks like "//evil.com" or "/\evil.com" fail.
 export function safeNextPath(value) {
-  if (typeof value === "string" && value.startsWith("/") && !value.startsWith("//")) {
-    return value;
-  }
-  return "/dashboard";
+  const fallback = "/dashboard";
+  if (typeof value !== "string" || !value.startsWith("/")) return fallback;
+  // Backslashes and control characters have no place in our paths.
+  if (/[\\\u0000-\u001f]/.test(value)) return fallback;
+
+  const url = new URL(value, window.location.origin);
+  if (url.origin !== window.location.origin) return fallback;
+  return url.pathname + url.search + url.hash;
 }
