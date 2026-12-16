@@ -19,6 +19,12 @@ apiRouter.get("/health", async (req, res) => {
 });
 
 // Public (some routes inside need a login, see each router).
+// TEMPORARY (phase 3): shows which IP Express sees behind Vercel and Render,
+// to choose the right "trust proxy" value. Only your own request is shown. To be removed.
+apiRouter.get("/debug/ip", (req, res) => {
+  res.json({ ip: req.ip, forwardedFor: req.headers["x-forwarded-for"] ?? null, protocol: req.protocol });
+});
+
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/events", eventsRouter);
 
