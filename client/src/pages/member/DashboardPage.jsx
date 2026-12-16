@@ -96,6 +96,26 @@ function LatestNews() {
   );
 }
 
+// A live quiz is running: a big button to join it.
+function LiveQuizzes() {
+  const { t, pick } = useLanguage();
+  const { data } = useApi("/quizzes");
+  const quizzes = data?.quizzes ?? [];
+  if (quizzes.length === 0) return null;
+  return (
+    <section className="card callout">
+      <h2>{t("quiz.liveNow")}</h2>
+      <div className="button-row">
+        {quizzes.map((quiz) => (
+          <Link key={quiz.id} to={`/quizzes/${quiz.id}`} className="button">
+            {t("quiz.join")}: {pick(quiz.titleEn, quiz.titleFr)}
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 // Forms waiting for my answer (a link to the forms page).
 function FormsToAnswer() {
   const { t } = useLanguage();
@@ -126,6 +146,7 @@ export function DashboardPage() {
         <p className="member-code">{user.memberCode}</p>
       </div>
 
+      <LiveQuizzes />
       <ErrorMessage error={error} />
       {loading && !data && <p>{t("common.loading")}</p>}
 

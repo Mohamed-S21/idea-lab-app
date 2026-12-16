@@ -35,6 +35,11 @@ import { AdminFormResponsesPage } from "./pages/admin/AdminFormResponsesPage.jsx
 import { CheckInPage } from "./pages/admin/CheckInPage.jsx";
 import { FormsPage } from "./pages/forms/FormsPage.jsx";
 import { FormPage } from "./pages/forms/FormPage.jsx";
+import { QuizzesPage } from "./pages/quiz/QuizzesPage.jsx";
+import { QuizPlayPage } from "./pages/quiz/QuizPlayPage.jsx";
+import { AdminQuizzesPage } from "./pages/admin/AdminQuizzesPage.jsx";
+import { AdminQuizEditPage } from "./pages/admin/AdminQuizEditPage.jsx";
+import { AdminQuizLivePage } from "./pages/admin/AdminQuizLivePage.jsx";
 
 export function App() {
   return (
@@ -63,6 +68,8 @@ export function App() {
           <Route path="account" element={<AccountPage />} />
           <Route path="forms" element={<FormsPage />} />
           <Route path="forms/:id" element={<FormPage />} />
+          <Route path="quizzes" element={<QuizzesPage />} />
+          <Route path="quizzes/:id" element={<QuizPlayPage />} />
           {/* Opened by scanning a member's QR code; the page itself checks the admin role. */}
           <Route path="check-in/:token" element={<CheckInPage />} />
         </Route>
@@ -88,6 +95,10 @@ export function App() {
           <Route path="admin/forms/new" element={<AdminFormEditPage />} />
           <Route path="admin/forms/:id" element={<AdminFormEditPage />} />
           <Route path="admin/forms/:id/responses" element={<AdminFormResponsesPage />} />
+          <Route path="admin/quizzes" element={<AdminQuizzesPage />} />
+          <Route path="admin/quizzes/new" element={<AdminQuizEditPage />} />
+          <Route path="admin/quizzes/:id" element={<AdminQuizEditPage />} />
+          <Route path="admin/quizzes/:id/live" element={<AdminQuizLivePage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
