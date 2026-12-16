@@ -7,11 +7,15 @@ import { passwordRouter } from "./password.js";
 import { eventsRouter } from "./events.js";
 import { membersRouter } from "./members.js";
 import { positionsRouter } from "./positions.js";
+import { announcementsRouter } from "./announcements.js";
 import { dashboardRouter } from "./dashboard.js";
 import { adminOverviewRouter } from "./admin/overview.js";
 import { adminEventsRouter } from "./admin/events.js";
 import { adminApplicationsRouter } from "./admin/applications.js";
 import { adminPositionsRouter } from "./admin/positions.js";
+import { adminAnnouncementsRouter } from "./admin/announcements.js";
+import { adminMembersRouter } from "./admin/members.js";
+import { adminEmailsRouter } from "./admin/emails.js";
 
 export const apiRouter = Router();
 
@@ -27,6 +31,7 @@ apiRouter.use("/auth", passwordRouter);
 apiRouter.use("/events", eventsRouter);
 apiRouter.use("/members", membersRouter);
 apiRouter.use("/positions", positionsRouter);
+apiRouter.use("/announcements", announcementsRouter);
 
 // Logged-in members only.
 apiRouter.use("/dashboard", requireAuth, dashboardRouter);
@@ -38,4 +43,7 @@ adminRouter.use("/overview", adminOverviewRouter);
 adminRouter.use("/events", adminEventsRouter);
 adminRouter.use("/positions", adminPositionsRouter);
 adminRouter.use("/applications", adminApplicationsRouter);
+adminRouter.use("/announcements", adminAnnouncementsRouter);
+adminRouter.use("/members", adminMembersRouter);
+adminRouter.use("/emails", adminEmailsRouter);
 apiRouter.use("/admin", adminRouter);
