@@ -158,7 +158,7 @@ export function AdminHomePage() {
                 <span>
                   {email.subject}
                   <br />
-                  <span className="label">{formatDateTime(email.createdAt, language)} · {t("adminEmails.recipients", { n: email.recipientCount })}</span>
+                  <span className="label">{formatDateTime(email.createdAt, language)} · {t("overview.sentTo", { n: email.recipientCount })}</span>
                 </span>
                 <Badge tone={email.status === "SENT" ? "success" : "danger"}>{t(`adminEmails.statuses.${email.status}`)}</Badge>
               </li>

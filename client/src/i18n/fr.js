@@ -708,6 +708,7 @@ export const fr = {
     latestPosts: "Dernières annonces",
     latestEmails: "Derniers emails",
     votes: "{n} vote(s)",
+    sentTo: "envoyé à {n} personne(s)",
   },
   notFound: {
     title: "Page introuvable",

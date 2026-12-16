@@ -710,6 +710,7 @@ export const en = {
     latestPosts: "Latest announcements",
     latestEmails: "Latest emails",
     votes: "{n} vote(s)",
+    sentTo: "sent to {n} person(s)",
   },
   notFound: {
     title: "Page not found",
