@@ -102,6 +102,8 @@ model User {
   documents            Document[]
   formResponses        FormResponse[]
   quizAnswers          QuizAnswer[]
+  ideas                Idea[]
+  ideaVotes            IdeaVote[]
 }
 
 // One row per login session (used by our express-session store).
@@ -465,4 +467,32 @@ model QuizAnswer {
 
   @@unique([questionId, userId])
   @@index([quizId, userId])
+}
+
+// The idea board: members share project ideas and vote for the ones they like.
+// isHidden = the admin removed it from the board (kept in the database).
+model Idea {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String   @default("")
+  authorId    Int
+  isHidden    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  author User       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  votes  IdeaVote[]
+
+  @@index([authorId, createdAt])
+}
+
+// One vote per member and idea (the primary key itself forbids a second one).
+model IdeaVote {
+  ideaId    Int
+  userId    Int
+  createdAt DateTime @default(now())
+
+  idea Idea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([ideaId, userId])
 }

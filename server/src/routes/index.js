@@ -12,6 +12,7 @@ import { galleryRouter } from "./gallery.js";
 import { contentRouter } from "./content.js";
 import { formsRouter } from "./forms.js";
 import { quizzesRouter } from "./quizzes.js";
+import { ideasRouter } from "./ideas.js";
 import { eventSpaceRouter } from "./eventSpace.js";
 import { documentsRouter, eventDocumentsRouter } from "./documents.js";
 import { dashboardRouter } from "./dashboard.js";
@@ -56,6 +57,7 @@ apiRouter.use("/content", contentRouter);
 apiRouter.use("/dashboard", requireAuth, dashboardRouter);
 apiRouter.use("/forms", requireAuth, formsRouter);
 apiRouter.use("/quizzes", requireAuth, quizzesRouter);
+apiRouter.use("/ideas", requireAuth, ideasRouter);
 
 // Everything under /api/admin needs an admin.
 const adminRouter = Router();
