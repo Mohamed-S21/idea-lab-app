@@ -58,10 +58,17 @@ ideasRouter.post("/", async (req, res) => {
   check.done();
 
   // At most 5 ideas a day per member, so nobody can flood the board.
-  const today = await prisma.idea.count({ where: { authorId: req.user.id, createdAt: { gte: new Date(Date.now() - 86400e3) } } });
-  if (today >= IDEAS_PER_DAY) throw new AppError(429, "TOO_MANY_IDEAS", "5 ideas a day at most.");
+  // The count and the insert happen in one transaction with a lock on THIS
+  // member (an "advisory lock": key 1 = ideas, then the user id). Ten requests
+  // sent at the same moment wait for each other, so they cannot all pass the count.
+  const created = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(1, ${req.user.id})`;
+    const today = await tx.idea.count({ where: { authorId: req.user.id, createdAt: { gte: new Date(Date.now() - 86400e3) } } });
+    if (today >= IDEAS_PER_DAY) throw new AppError(429, "TOO_MANY_IDEAS", "5 ideas a day at most.");
+    return tx.idea.create({ data: { title, description, authorId: req.user.id } });
+  });
 
-  const idea = await prisma.idea.create({ data: { title, description, authorId: req.user.id }, include: ideaInclude(req.user.id) });
+  const idea = await prisma.idea.findUnique({ where: { id: created.id }, include: ideaInclude(req.user.id) });
   res.status(201).json({ idea: toIdeaResponse(idea, req.user) });
 });
 
