@@ -1,18 +1,31 @@
-/* components.css: small reusable pieces (buttons, cards, forms, alerts). */
+/* components.css: small reusable pieces (buttons, cards, tags, forms, tables). */
 
-/* ---------- Buttons ---------- */
+/* ---------- Buttons (midterm style) ---------- */
 
+/* Main buttons: blue with white text, yellow with blue text on hover.
+   .button also works on a link, so "Join the club" looks like a button. */
 .button {
   display: inline-block;
-  padding: 0.6rem 1.1rem;
-  border: 2px solid transparent;
-  border-radius: var(--radius);
+  padding: 0.5rem 1.25rem;
   font: inherit;
-  font-weight: 600;
+  font-weight: bold;
+  color: var(--color-white);
+  background-color: var(--color-primary);
+  border: 2px solid var(--color-primary);
+  border-radius: 4px;
   text-decoration: none;
   text-align: center;
   cursor: pointer;
-  line-height: 1.3;
+}
+
+main a.button {
+  color: var(--color-white);
+}
+
+.button:hover:not(:disabled),
+main a.button:hover {
+  color: var(--color-primary);
+  background-color: var(--color-accent);
 }
 
 .button:disabled {
@@ -20,89 +33,249 @@
   cursor: not-allowed;
 }
 
-.button-primary {
-  background: var(--color-primary);
-  color: var(--color-white);
-}
-
-.button-primary:hover:not(:disabled) {
-  background: var(--color-primary-dark);
-}
-
-/* Yellow button with dark text: good contrast. */
-.button-accent {
-  background: var(--color-accent);
-  color: var(--color-text);
-}
-
-.button-accent:hover {
-  background: #ffd35c;
-}
-
-/* Used on the blue header. */
-.button-ghost {
-  background: transparent;
-  color: var(--color-white);
-  border-color: rgba(255, 255, 255, 0.6);
-}
-
-.button-ghost:hover {
-  border-color: var(--color-white);
-}
-
-.button-light {
-  background: var(--color-white);
+/* Secondary button: white with blue text and border. */
+.button-secondary,
+main a.button-secondary {
   color: var(--color-primary);
+  background-color: var(--color-white);
+}
+
+.button-danger {
+  background-color: var(--color-error);
+  border-color: var(--color-error);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+/* Filter buttons (events, applications): white, blue when active. */
+.filter-button {
+  padding: 0.4rem 1rem;
+  font: inherit;
+  color: var(--color-primary);
+  background-color: var(--color-white);
+  border: 2px solid var(--color-primary);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.filter-button[aria-pressed="true"] {
+  color: var(--color-white);
+  background-color: var(--color-primary);
+}
+
+.filter-button:hover {
+  color: var(--color-primary);
+  background-color: var(--color-accent);
 }
 
 /* ---------- Cards ---------- */
 
 .card {
-  background: var(--color-white);
-  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  border: 1px solid var(--color-primary);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 1.5rem;
+  padding: 1rem;
+}
+
+.card h2,
+.card h3 {
+  margin-top: 0;
+}
+
+/* A card with a yellow bar on the left (important boxes, like in the midterm). */
+.callout {
+  border-left: 6px solid var(--color-accent);
+  padding: 1rem 1.5rem;
+}
+
+/* ---------- Tags and badges ---------- */
+
+/* Small yellow label with blue text, for the type of an event (midterm). */
+.tag {
+  display: inline-block;
+  margin: 0;
+  padding: 0 0.5rem;
+  font-size: 0.875rem;
+  font-weight: bold;
+  color: var(--color-primary);
+  background-color: var(--color-accent);
+  border-radius: 4px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Status badges. Every pair has a text/background contrast of at least 4.5:1. */
+.badge {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border-radius: 4px;
+  font-size: 0.875rem;
+  font-weight: bold;
+}
+
+.badge-neutral { background: #e8e9ef; color: var(--color-text); }
+.badge-success { background: var(--color-success-bg); color: var(--color-success); }
+.badge-warning { background: #fff3cd; color: #6b4a00; }
+.badge-danger { background: var(--color-error-bg); color: var(--color-error); }
+.badge-primary { background: #e3e7fb; color: var(--color-primary); }
+
+/* ---------- Text helpers ---------- */
+
+.details,
+.note,
+.label {
+  font-size: 0.9rem;
+  color: var(--color-muted);
 }
 
 .label {
   margin: 0;
-  color: var(--color-muted);
-  font-size: 0.875rem;
 }
 
-.member-card {
-  display: inline-block;
-  margin-bottom: 1.5rem;
-  border-top: 4px solid var(--color-accent);
+.tagline {
+  font-size: 1.25rem;
 }
 
-.member-code {
-  margin: 0;
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  color: var(--color-primary);
+/* Keep the line breaks typed in a textarea. */
+.pre-line {
+  white-space: pre-line;
 }
 
-/* Grid: as many 200px columns as fit, so it works on every screen size. */
-.stat-grid {
+/* ---------- Home ---------- */
+
+.intro {
+  padding-top: 1rem;
+  align-items: center;
+}
+
+.intro h1 {
+  font-size: clamp(2rem, 5vw, 2.5rem);
+}
+
+.intro img,
+.photo {
+  border-radius: var(--radius);
+}
+
+/* "Step 1, Step 2, Step 3": an ordered list shown as cards. */
+.steps {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 1rem;
   list-style: none;
   padding: 0;
 }
 
-.stat {
+.steps h3 {
+  margin-bottom: 0.5rem;
+}
+
+.stat-number {
+  display: block;
+  font-size: 2rem;
+  font-weight: bold;
+  color: var(--color-primary);
+}
+
+/* ---------- Events ---------- */
+
+.event-card {
   display: flex;
   flex-direction: column;
 }
 
-.stat-number {
-  font-size: 2rem;
-  font-weight: 700;
+.event-card h3 a {
   color: var(--color-primary);
+  text-decoration: none;
+}
+
+.event-card h3 a:hover {
+  text-decoration: underline;
+}
+
+.event-card .details {
+  margin-top: auto;
+  margin-bottom: 0;
+}
+
+.event-card.is-past {
+  border-style: dashed;
+}
+
+.side-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* A list of label/value pairs (When, Where...). */
+.facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.4rem 1rem;
+  margin: 0 0 1.5rem;
+}
+
+.facts dt {
+  font-weight: bold;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+/* ---------- About and team ---------- */
+
+.values li {
+  margin-bottom: 0.25rem;
+}
+
+.president-photo {
+  width: 160px;
+  border-radius: var(--radius);
+  margin-bottom: 0.75rem;
+}
+
+.role-card h3 {
+  margin-bottom: 0.75rem;
+}
+
+.open-role {
+  font-weight: bold;
+}
+
+.member-card .member-name {
+  margin: 0;
+  font-weight: bold;
+  color: var(--color-primary);
+}
+
+.member-card p {
+  margin: 0.25rem 0 0;
+}
+
+.gallery-item {
+  margin: 1.5rem 0 0;
+  max-width: 700px;
+}
+
+.gallery-item img {
+  border-radius: var(--radius);
+}
+
+.gallery-item figcaption {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
 }
 
 /* ---------- Forms ---------- */
@@ -125,25 +298,47 @@
   gap: 0.3rem;
 }
 
-.field label {
-  font-weight: 600;
+.field label,
+legend {
+  font-weight: bold;
 }
 
 .field input,
 .field select,
 .field textarea {
   font: inherit;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid #9ea3b8; /* dark enough to be seen (3:1 contrast) */
-  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 4px;
   background: var(--color-white);
   color: var(--color-text);
   width: 100%;
 }
 
-.field [aria-invalid="true"] {
+.field [aria-invalid="true"],
+fieldset[aria-invalid="true"] {
   border-color: var(--color-error);
   border-width: 2px;
+}
+
+/* Radio buttons grouped under one question (midterm). */
+fieldset {
+  margin: 0;
+  padding: 0.5rem 1rem 1rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 4px;
+}
+
+/* A radio button and its label move to the next line together. */
+.choice {
+  display: inline-block;
+  margin-right: 1rem;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
 }
 
 .field-hint,
@@ -157,7 +352,7 @@
   margin: 0;
   font-size: 0.875rem;
   color: var(--color-error);
-  font-weight: 600;
+  font-weight: bold;
 }
 
 /* ---------- Alerts ---------- */
@@ -165,8 +360,8 @@
 .alert {
   margin: 0;
   padding: 0.75rem 1rem;
-  border-radius: 8px;
-  font-weight: 600;
+  border-radius: 4px;
+  font-weight: bold;
 }
 
 .alert-error {
@@ -179,192 +374,22 @@
   color: var(--color-success);
 }
 
-@media (max-width: 500px) {
-  .form-row {
-    grid-template-columns: 1fr;
-  }
-}
+/* ---------- Member space and admin ---------- */
 
-/* ---------- More buttons ---------- */
-
-.button-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin: 1rem 0;
-}
-
-.button-danger {
-  background: var(--color-error);
-  color: var(--color-white);
-}
-
-.button-light-outline {
-  background: var(--color-white);
-  color: var(--color-primary);
-  border-color: var(--color-primary);
-}
-
-/* ---------- Badges ---------- */
-
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin-bottom: 0.5rem;
-}
-
-/* Every badge pair has a text/background contrast of at least 4.5:1. */
-.badge {
-  display: inline-block;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 700;
-}
-
-.badge-primary { background: #e3e7fb; color: var(--color-primary); }
-.badge-neutral { background: #e8e9ef; color: var(--color-text); }
-.badge-success { background: var(--color-success-bg); color: var(--color-success); }
-.badge-warning { background: #fff3cd; color: #6b4a00; }
-.badge-danger { background: var(--color-error-bg); color: var(--color-error); }
-
-/* ---------- Events ---------- */
-
-.event-card h3 {
-  margin: 0.25rem 0 0.5rem;
-  font-size: 1.15rem;
-}
-
-.event-card h3 a {
-  text-decoration: none;
-}
-
-.event-card h3 a:hover {
-  text-decoration: underline;
-}
-
-.event-card.is-past {
-  opacity: 0.8;
-}
-
-.event-meta {
-  margin: 0.2rem 0;
-  color: var(--color-muted);
-}
-
-.side-box {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  border-top: 4px solid var(--color-accent);
-}
-
-/* A list of label/value pairs (Where, When...). */
-.facts {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.4rem 1rem;
-  margin: 0 0 1.5rem;
-}
-
-.facts dt {
-  font-weight: 700;
-}
-
-.facts dd {
+.member-code {
   margin: 0;
-}
-
-/* Keep the line breaks typed in a textarea. */
-.pre-line {
-  white-space: pre-line;
-}
-
-/* ---------- Home and about ---------- */
-
-.steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 1.25rem;
-  padding: 0;
-  list-style: none;
-}
-
-.step-label {
-  font-weight: 700;
+  font-size: 1.75rem;
+  font-weight: bold;
+  letter-spacing: 0.05em;
   color: var(--color-primary);
 }
 
-.plain-list {
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
   list-style: none;
   padding: 0;
-}
-
-.value h3 {
-  margin-bottom: 0.25rem;
-}
-
-.callout {
-  margin-top: 2.5rem;
-  border-left: 6px solid var(--color-accent);
-}
-
-.rounded {
-  border-radius: var(--radius);
-  max-width: 260px;
-  justify-self: center;
-}
-
-/* ---------- Team and gallery ---------- */
-
-.team-card {
-  text-align: center;
-}
-
-.team-photo {
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-  border-radius: 8px;
-  margin-bottom: 0.75rem;
-}
-
-.team-photo.placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #e3e7fb;
-  color: var(--color-primary);
-  font-size: 3rem;
-  font-weight: 700;
-}
-
-.team-role {
-  font-size: 1.1rem;
-  margin: 0;
-}
-
-.team-name {
-  margin: 0.25rem 0 0;
-}
-
-.team-card-open .team-name {
-  color: var(--color-muted);
-}
-
-.gallery-item {
-  margin: 1.5rem 0 0;
-  max-width: 700px;
-}
-
-.gallery-item img {
-  border-radius: var(--radius);
-}
-
-.gallery-item figcaption {
-  margin-top: 0.5rem;
-  color: var(--color-muted);
 }
 
 /* ---------- Tables ---------- */
@@ -372,7 +397,7 @@
 .table-wrap {
   overflow-x: auto;
   background: var(--color-white);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-primary);
   border-radius: var(--radius);
 }
 
@@ -398,20 +423,22 @@ tbody tr:last-child td {
   border-bottom: none;
 }
 
-/* ---------- Dashboard and admin ---------- */
+@media (max-width: 500px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Member code box at the top of the member space. */
+.code-card {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  border-top: 4px solid var(--color-accent);
+}
 
 .dashboard-side {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.5rem;
-}
-
-.dashboard-side h2 {
-  font-size: 1.2rem;
-}
-
-.application-card h2 {
-  font-size: 1.2rem;
-  margin: 0;
 }

@@ -1,40 +1,46 @@
-// One event in a list: type, title, date, place, seats and my status.
+// One event in a list (midterm style): title, yellow type tag, short description,
+// then "place · date". Status badges appear when they matter.
 import { Link } from "react-router";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { Badge, STATUS_TONES } from "./Badge.jsx";
-import { EventDate } from "./EventDate.jsx";
+import { formatDateTime } from "../utils/dates.js";
+
+// Keeps the card short: the full text is on the event page.
+function shorten(text, max = 140) {
+  return text.length > max ? `${text.slice(0, max).trimEnd()}…` : text;
+}
 
 export function EventCard({ event }) {
-  const { t, pick } = useLanguage();
-  const title = pick(event.titleEn, event.titleFr);
+  const { language, t, pick } = useLanguage();
+  const description = pick(event.descriptionEn, event.descriptionFr);
   const hasPlace = event.myStatus === "REGISTERED" || event.myStatus === "WAITLISTED";
   // Seat info is useful only for people who can still register.
   const showSeats = event.capacity !== null && !event.isPast && event.status === "PUBLISHED" && !hasPlace;
+  const when = event.startsAt ? formatDateTime(event.startsAt, language) : t("events.dateTba");
 
   return (
     <article className={`card event-card${event.isPast ? " is-past" : ""}`}>
-      <div className="badges">
-        <Badge tone="primary">{t(`events.types.${event.type}`)}</Badge>
+      <h3>
+        <Link to={`/events/${event.id}`}>{pick(event.titleEn, event.titleFr)}</Link>
+      </h3>
+      <div className="tags">
+        <span className="tag">{t(`events.types.${event.type}`)}</span>
         {event.status === "CANCELLED" && <Badge tone="danger">{t("events.cancelled")}</Badge>}
-        {event.myStatus && event.myStatus !== "CANCELLED" && (
+        {hasPlace && (
           <Badge tone={STATUS_TONES[event.myStatus]}>{t(`events.myStatuses.${event.myStatus}`)}</Badge>
         )}
       </div>
-      <h3>
-        {/* The whole card is described by its title link (good for screen readers). */}
-        <Link to={`/events/${event.id}`}>{title}</Link>
-      </h3>
-      <p className="event-meta">
-        <EventDate startsAt={event.startsAt} endsAt={event.endsAt} />
-      </p>
-      <p className="event-meta">{event.place || t("events.placeTba")}</p>
+      {description && <p>{shorten(description)}</p>}
       {showSeats && (
-        <p className="event-meta">
+        <p className="details">
           {event.spotsLeft > 0
             ? t("events.spotsLeft", { n: event.spotsLeft, total: event.capacity })
             : t("events.full")}
         </p>
       )}
+      <p className="details">
+        {event.place || t("events.placeTba")} · {when}
+      </p>
     </article>
   );
 }

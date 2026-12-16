@@ -1,5 +1,5 @@
-// Top bar: logo, navigation, language button and account links.
-// On a phone the links are hidden behind a "Menu" button.
+// Top bar (same look as my midterm): logo, navigation, language button, account.
+// On a small screen the links are hidden behind a "Menu" button.
 import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -9,6 +9,7 @@ import { api } from "../api/client.js";
 const PUBLIC_LINKS = [
   { to: "/", label: "nav.home" },
   { to: "/events", label: "nav.events" },
+  { to: "/join", label: "nav.join" },
   { to: "/about", label: "nav.about" },
   { to: "/team", label: "nav.team" },
   { to: "/gallery", label: "nav.gallery" },
@@ -43,11 +44,15 @@ export function Header() {
     await logout();
   }
 
+  const links = [...PUBLIC_LINKS];
+  if (user) links.push({ to: "/dashboard", label: "nav.dashboard" });
+  if (user?.role === "ADMIN") links.push({ to: "/admin", label: "nav.admin" });
+
   return (
     <header className="site-header">
       <div className="container header-inner">
         <Link to="/" className="brand" onClick={closeMenu}>
-          <img src="/images/logo.png" alt={t("common.appName")} width="132" height="66" />
+          <img src="/images/logo.png" alt={t("common.appName")} width="120" height="60" />
         </Link>
 
         <button
@@ -66,33 +71,19 @@ export function Header() {
           aria-label={t("nav.mainNavigation")}
         >
           <ul className="nav-links">
-            {PUBLIC_LINKS.map((link) => (
+            {links.map((link) => (
               <li key={link.to}>
                 <NavLink to={link.to} end={link.to === "/"} onClick={closeMenu}>
                   {t(link.label)}
                 </NavLink>
               </li>
             ))}
-            {user && (
-              <li>
-                <NavLink to="/dashboard" onClick={closeMenu}>
-                  {t("nav.dashboard")}
-                </NavLink>
-              </li>
-            )}
-            {user?.role === "ADMIN" && (
-              <li>
-                <NavLink to="/admin" onClick={closeMenu}>
-                  {t("nav.admin")}
-                </NavLink>
-              </li>
-            )}
           </ul>
 
           <div className="nav-actions">
             <button
               type="button"
-              className="button button-ghost"
+              className="header-button"
               onClick={toggleLanguage}
               aria-label={t("common.languageButtonLabel")}
               lang={language === "fr" ? "en" : "fr"}
@@ -100,18 +91,13 @@ export function Header() {
               {t("common.languageButton")}
             </button>
             {user ? (
-              <button type="button" className="button button-light" onClick={handleLogout}>
+              <button type="button" className="header-button" onClick={handleLogout}>
                 {t("nav.logout")}
               </button>
             ) : (
-              <>
-                <Link to="/login" className="button button-ghost" onClick={closeMenu}>
-                  {t("nav.login")}
-                </Link>
-                <Link to="/register" className="button button-accent" onClick={closeMenu}>
-                  {t("nav.register")}
-                </Link>
-              </>
+              <Link to="/login" className="header-button" onClick={closeMenu}>
+                {t("nav.login")}
+              </Link>
             )}
           </div>
         </nav>

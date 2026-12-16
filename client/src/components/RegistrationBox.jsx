@@ -26,7 +26,7 @@ export function RegistrationBox({ event, onChange }) {
     const next = encodeURIComponent(location.pathname);
     return (
       <aside className="card side-box">
-        <Link to={`/login?next=${next}`} className="button button-primary">
+        <Link to={`/login?next=${next}`} className="button">
           {t("events.loginToRegister")}
         </Link>
       </aside>
@@ -67,13 +67,13 @@ export function RegistrationBox({ event, onChange }) {
       {event.myStatus === "WAITLISTED" && <p>{t("events.youAreWaitlisted")}</p>}
 
       {active ? (
-        <button type="button" className="button button-light-outline" onClick={cancel} disabled={sending}>
+        <button type="button" className="button button-secondary" onClick={cancel} disabled={sending}>
           {t("events.cancelRegistration")}
         </button>
       ) : (
         <>
           {isFull && <p>{t("events.full")}</p>}
-          <button type="button" className="button button-primary" onClick={register} disabled={sending}>
+          <button type="button" className="button" onClick={register} disabled={sending}>
             {isFull ? t("events.joinWaitlist") : t("events.register")}
           </button>
         </>
