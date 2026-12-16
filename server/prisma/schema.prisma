@@ -123,6 +123,8 @@ model Event {
   endsAt        DateTime?
   capacity      Int?
   status        EventStatus @default(DRAFT)
+  // Picture in Supabase Storage (bucket public-images). "" = no picture.
+  imagePath     String      @default("")
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
@@ -159,7 +161,10 @@ model Position {
   descriptionFr String   @default("")
   isOpen        Boolean  @default(false)
   sortOrder     Int      @default(0)
+  // photoUrl = a picture shipped with the site (/images/president.jpg);
+  // photoPath = a picture uploaded by the admin (Supabase Storage), used first.
   photoUrl      String   @default("")
+  photoPath     String   @default("")
   holderId      Int?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -243,4 +248,25 @@ model EmailLog {
   sentBy User? @relation(fields: [sentById], references: [id], onDelete: SetNull)
 
   @@index([mode, createdAt])
+}
+
+// A picture of the Gallery page (file in Supabase Storage, bucket public-images).
+model GalleryPhoto {
+  id        Int      @id @default(autoincrement())
+  imagePath String
+  captionEn String   @default("")
+  captionFr String   @default("")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+// Texts and pictures of the site that the admin can change (CMS).
+// key = the place on the site ("home.tagline", "about.picture"...). The list of keys
+// is fixed in the server (utils/siteContent.js). An empty value = the default text.
+model SiteContent {
+  key       String   @id
+  valueEn   String   @default("")
+  valueFr   String   @default("")
+  imagePath String   @default("")
+  updatedAt DateTime @updatedAt
 }

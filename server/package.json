@@ -19,7 +19,8 @@
     "db:status": "prisma migrate status",
     "postdb:migrate": "prisma generate",
     "db:seed:demo": "node prisma/seed-demo.js",
-    "db:demo:clear": "node prisma/clear-demo.js"
+    "db:demo:clear": "node prisma/clear-demo.js",
+    "storage:setup": "node scripts/setup-storage.js"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

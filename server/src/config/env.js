@@ -48,6 +48,10 @@ export const env = {
   // At most this many reset emails a day, so a robot asking for resets
   // cannot use up the emails of the group emails.
   emailResetDailyLimit: number("EMAIL_RESET_DAILY_LIMIT", 30),
+
+  // Supabase Storage (pictures and documents). The secret key never leaves the server.
+  supabaseUrl: (process.env.SUPABASE_URL || "").replace(/\/$/, ""),
+  supabaseSecretKey: process.env.SUPABASE_SECRET_KEY || "",
 };
 
 if (env.emailMode === "resend" && !env.resendApiKey) {
