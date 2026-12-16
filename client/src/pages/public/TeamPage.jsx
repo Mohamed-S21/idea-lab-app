@@ -1,4 +1,4 @@
-// Our members: accepted members who chose to appear (GET /api/members).
+// Our members: members who chose to appear, in their profile (GET /api/members).
 // Privacy: first name + initial of the last name only, never the email.
 import { Link } from "react-router";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
@@ -22,8 +22,8 @@ export function TeamPage() {
         {members.map((member) => (
           <li key={member.id} className="card member-card">
             <p className="member-name">{member.name}</p>
-            <p>{t(`apply.programs.${member.program}`)}</p>
-            <span className="tag">{t(`apply.interests.${member.interest}`)}</span>
+            {member.program && <p>{t(`apply.programs.${member.program}`)}</p>}
+            {member.interest && <span className="tag">{t(`apply.interests.${member.interest}`)}</span>}
           </li>
         ))}
       </ul>

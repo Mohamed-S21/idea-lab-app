@@ -16,7 +16,8 @@ import { JoinPage } from "./pages/member/JoinPage.jsx";
 import { AdminHomePage } from "./pages/admin/AdminHomePage.jsx";
 import { AdminEventsPage } from "./pages/admin/AdminEventsPage.jsx";
 import { AdminEventFormPage } from "./pages/admin/AdminEventFormPage.jsx";
-import { AdminApplicationsPage } from "./pages/admin/AdminApplicationsPage.jsx";
+import { AdminPositionsPage } from "./pages/admin/AdminPositionsPage.jsx";
+import { AdminPositionPage } from "./pages/admin/AdminPositionPage.jsx";
 
 export function App() {
   return (
@@ -46,7 +47,10 @@ export function App() {
           <Route path="admin/events" element={<AdminEventsPage />} />
           <Route path="admin/events/new" element={<AdminEventFormPage />} />
           <Route path="admin/events/:id" element={<AdminEventFormPage />} />
-          <Route path="admin/applications" element={<AdminApplicationsPage />} />
+          <Route path="admin/positions" element={<AdminPositionsPage />} />
+          <Route path="admin/positions/new" element={<AdminPositionPage />} />
+          <Route path="admin/positions/:id" element={<AdminPositionPage />} />
+          <Route path="admin/applications" element={<Navigate to="/admin/positions" replace />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

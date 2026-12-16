@@ -1,13 +1,14 @@
-// About the club, like my midterm page: mission, values, club roles, contact,
+// About the club, like my midterm page: mission, values, club roles (from the database), contact,
 // official registration on MyDAUST.
 import { Link } from "react-router";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { CONTACT_EMAIL, MYDAUST_URL } from "../../constants.js";
-
-const OPEN_ROLES = ["vicePresident", "secretary", "treasurer", "communications"];
+import { useApi } from "../../hooks/useApi.js";
+import { PositionCard } from "../../components/PositionCard.jsx";
 
 export function AboutPage() {
   const { t } = useLanguage();
+  const positions = useApi("/positions");
 
   return (
     <div className="container page">
@@ -38,19 +39,12 @@ export function AboutPage() {
         <p>
           {t("about.rolesIntro")} <Link to="/join">{t("about.joinForm")}</Link>.
         </p>
-        <ul className="card-grid">
-          <li className="card role-card">
-            <h3>{t("about.president")}</h3>
-            <img className="president-photo" src="/images/president.jpg" alt="" width="480" height="600" />
-            <p>Mohamed Saly SARR ({t("about.founder")})</p>
-          </li>
-          {OPEN_ROLES.map((role) => (
-            <li key={role} className="card role-card">
-              <h3>{t(`about.${role}`)}</h3>
-              <p className="open-role">{t("about.open")}</p>
-            </li>
+        {/* The roles come from the database: the admin edits them and opens applications. */}
+        <div className="card-grid">
+          {(positions.data?.positions ?? []).map((position) => (
+            <PositionCard key={position.id} position={position} />
           ))}
-        </ul>
+        </div>
       </section>
 
       <section className="section">

@@ -69,8 +69,8 @@ export function HomePage() {
         {members.data && events.data && (
           <ul className="stat-grid">
             <li>
-              <span className="stat-number">{members.data.acceptedCount}</span>
-              {t("home.acceptedMembers")}
+              <span className="stat-number">{members.data.memberCount}</span>
+              {t("home.memberCount")}
             </li>
             <li>
               <span className="stat-number">{upcoming.length}</span>

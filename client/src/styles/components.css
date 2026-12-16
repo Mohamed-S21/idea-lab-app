@@ -442,3 +442,27 @@ tbody tr:last-child td {
   align-items: flex-start;
   gap: 0.5rem;
 }
+
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* The open/closed switch of a club role (admin): blue when open. */
+.filter-button[role="switch"][aria-checked="true"] {
+  color: var(--color-white);
+  background-color: var(--color-primary);
+}
+
+/* Checkboxes and radio buttons keep their normal small size
+   (the rule for text fields above gives inputs width: 100%). */
+.field input[type="checkbox"],
+.field input[type="radio"] {
+  width: auto;
+  padding: 0;
+}
+
+.checkbox {
+  font-weight: normal;
+}

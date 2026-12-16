@@ -37,8 +37,8 @@ export function AdminHomePage() {
         <Link to="/admin/events" className="button">
           {t("admin.manageEvents")}
         </Link>
-        <Link to="/admin/applications" className="button">
-          {t("admin.manageApplications")}
+        <Link to="/admin/positions" className="button">
+          {t("admin.manageRoles")}
         </Link>
       </p>
     </div>
