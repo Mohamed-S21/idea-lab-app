@@ -1,0 +1,67 @@
+// Real club activities, in English and French.
+// The first meetup took place on 25 November 2026 (as shown on MyDAUST).
+// The others come from the "Planned activities" of my midterm: no date yet.
+export const ACTIVITIES = [
+  {
+    titleEn: "DAUST IDEA LAB 1st meetup",
+    titleFr: "1re rencontre DAUST IDEA LAB",
+    type: "NETWORKING",
+    descriptionEn: "Our first meetup: we met each other, shared ideas and started to form teams.",
+    descriptionFr: "Notre première rencontre : nous avons fait connaissance, partagé des idées et commencé à former des équipes.",
+    place: "DAUST campus",
+    // The time is not on MyDAUST: 15:00 (Wednesday afternoon) is a placeholder,
+    // the admin can correct it in the event form.
+    startsAt: new Date("2026-11-25T15:00:00Z"),
+    status: "PUBLISHED",
+  },
+  {
+    titleEn: "Idea pitch session",
+    titleFr: "Séance de pitch d'idées",
+    type: "PITCH",
+    descriptionEn: "You will present your idea to other students and get feedback.",
+    descriptionFr: "Tu présentes ton idée à d'autres étudiants et tu reçois leurs retours.",
+    place: "DAUST campus",
+    startsAt: null,
+    status: "PUBLISHED",
+  },
+  {
+    titleEn: "Problem-solving workshop",
+    titleFr: "Atelier de résolution de problèmes",
+    type: "WORKSHOP",
+    descriptionEn: "Teams will work on a problem and leave with a first solution.",
+    descriptionFr: "Les équipes travaillent sur un problème et repartent avec une première solution.",
+    place: "DAUST campus",
+    startsAt: null,
+    status: "PUBLISHED",
+  },
+  {
+    titleEn: "From idea to prototype workshop",
+    titleFr: "Atelier : de l'idée au prototype",
+    type: "WORKSHOP",
+    descriptionEn: "You will take one idea and turn it into a simple first prototype.",
+    descriptionFr: "Tu prends une idée et tu la transformes en un premier prototype simple.",
+    place: "DAUST campus",
+    startsAt: null,
+    status: "PUBLISHED",
+  },
+  {
+    titleEn: "Networking afternoon",
+    titleFr: "Après-midi networking",
+    type: "NETWORKING",
+    descriptionEn: "You will meet students from other majors and find people to build projects with.",
+    descriptionFr: "Tu rencontres des étudiants d'autres filières et tu trouves des personnes avec qui construire des projets.",
+    place: "DAUST campus",
+    startsAt: null,
+    status: "PUBLISHED",
+  },
+  {
+    titleEn: "Project demo day",
+    titleFr: "Journée de démonstration des projets",
+    type: "PITCH",
+    descriptionEn: "Teams will show the projects they build with the club.",
+    descriptionFr: "Les équipes montrent les projets qu'elles construisent avec le club.",
+    place: "DAUST campus",
+    startsAt: null,
+    status: "PUBLISHED",
+  },
+];
