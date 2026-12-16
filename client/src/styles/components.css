@@ -561,3 +561,25 @@ td.button-row {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Phase 6: event tools ---------- */
+
+/* A line with a name on the left and buttons on the right (wraps on phones). */
+.document-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.document-row .button-row {
+  margin: 0;
+}
+
+/* The team code: big and easy to read aloud. */
+.team-code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 1.25rem;
+  letter-spacing: 0.15em;
+}

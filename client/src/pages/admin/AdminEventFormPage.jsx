@@ -7,6 +7,7 @@ import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { FormField } from "../../components/FormField.jsx";
 import { ImageUpload } from "../../components/ImageUpload.jsx";
 import { ErrorMessage } from "../../components/ErrorMessage.jsx";
+import { AdminEventTools } from "../../components/admin/AdminEventTools.jsx";
 import { Badge, STATUS_TONES } from "../../components/Badge.jsx";
 import { fromLocalInputValue, toLocalInputValue } from "../../utils/dates.js";
 
@@ -17,6 +18,7 @@ const EMPTY_FORM = {
   titleEn: "", titleFr: "", type: "WORKSHOP", status: "DRAFT",
   descriptionEn: "", descriptionFr: "", agendaEn: "", agendaFr: "",
   place: "", startsAt: "", endsAt: "", capacity: "",
+  teamsEnabled: false, teamMaxSize: 4, uploadDeadline: "",
 };
 
 // Server event -> form values (dates for datetime-local inputs, numbers as text).
@@ -27,6 +29,9 @@ function toForm(event) {
     startsAt: toLocalInputValue(event.startsAt),
     endsAt: toLocalInputValue(event.endsAt),
     capacity: event.capacity ?? "",
+    teamsEnabled: event.teamsEnabled,
+    teamMaxSize: event.teamMaxSize,
+    uploadDeadline: toLocalInputValue(event.uploadDeadline),
   };
 }
 
@@ -57,7 +62,8 @@ export function AdminEventFormPage() {
   }, [id, isNew]);
 
   function handleChange(event) {
-    setForm({ ...form, [event.target.name]: event.target.value });
+    const { name, type, value, checked } = event.target;
+    setForm({ ...form, [name]: type === "checkbox" ? checked : value });
   }
 
   async function handleSubmit(event) {
@@ -70,6 +76,8 @@ export function AdminEventFormPage() {
       startsAt: fromLocalInputValue(form.startsAt),
       endsAt: fromLocalInputValue(form.endsAt),
       capacity: form.capacity === "" ? "" : Number(form.capacity),
+      teamMaxSize: form.teamMaxSize === "" ? "" : Number(form.teamMaxSize),
+      uploadDeadline: fromLocalInputValue(form.uploadDeadline),
     };
     try {
       if (isNew) {
@@ -168,6 +176,20 @@ export function AdminEventFormPage() {
           <FormField as="textarea" {...field("agendaFr")} />
         </div>
 
+        <fieldset>
+          <legend>{t("eventTools.settingsTitle")}</legend>
+          <div className="form-row">
+            <div className="field">
+              <label className="checkbox">
+                <input type="checkbox" name="teamsEnabled" checked={form.teamsEnabled} onChange={handleChange} />
+                {t("eventTools.teamsEnabled")}
+              </label>
+            </div>
+            <FormField type="number" min="2" max="20" {...field("teamMaxSize", { label: t("eventTools.teamMaxSize") })} />
+          </div>
+          <FormField type="datetime-local" {...field("uploadDeadline", { label: t("eventTools.uploadDeadline"), hint: t("eventTools.uploadDeadlineHint") })} />
+        </fieldset>
+
         <div className="button-row">
           <button type="submit" className="button" disabled={sending}>
             {isNew ? t("admin.eventForm.create") : t("common.save")}
@@ -192,6 +214,8 @@ export function AdminEventFormPage() {
           />
         </section>
       )}
+
+      {!isNew && <AdminEventTools eventId={id} />}
 
       {!isNew && (
         <section className="section">

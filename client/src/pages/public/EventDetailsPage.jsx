@@ -1,4 +1,5 @@
-// One event: all its information and the registration box.
+// One event: all its information, the registration box,
+// and for registered members the checklist, the team and the documents.
 import { useParams } from "react-router";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";
@@ -6,6 +7,7 @@ import { Badge } from "../../components/Badge.jsx";
 import { EventDate } from "../../components/EventDate.jsx";
 import { ErrorMessage } from "../../components/ErrorMessage.jsx";
 import { RegistrationBox } from "../../components/RegistrationBox.jsx";
+import { EventSpace } from "../../components/event/EventSpace.jsx";
 
 export function EventDetailsPage() {
   const { id } = useParams();
@@ -77,6 +79,9 @@ export function EventDetailsPage() {
 
         <RegistrationBox event={event} onChange={reload} />
       </div>
+
+      {/* Checklist, team and documents: only for registered members. */}
+      <EventSpace event={event} onChange={reload} />
     </div>
   );
 }

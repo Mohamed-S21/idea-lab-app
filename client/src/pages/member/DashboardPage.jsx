@@ -61,6 +61,20 @@ function MyApplications({ applications, openPositions }) {
   );
 }
 
+// Under the next event: my checklist progress and my team, with a link to the event.
+function NextEventTools({ event }) {
+  const { t } = useLanguage();
+  const { checklist, teamName } = event;
+  if (!checklist?.total && !event.teamsEnabled && !event.uploadDeadline) return null;
+  return (
+    <p className="details">
+      {checklist?.total > 0 && <>{t("eventTools.checklistProgress", { done: checklist.done, total: checklist.total })} · </>}
+      {event.teamsEnabled && <>{teamName ? t("eventTools.myTeam", { name: teamName }) : t("eventTools.noTeamYet")} · </>}
+      <Link to={`/events/${event.id}`}>{t("eventTools.openEventSpace")}</Link>
+    </p>
+  );
+}
+
 // The 3 newest announcements (members also see the members-only ones).
 function LatestNews() {
   const { t } = useLanguage();
@@ -105,7 +119,10 @@ export function DashboardPage() {
           <section>
             <h2>{t("dashboard.nextEvent")}</h2>
             {data.nextEvent ? (
-              <EventCard event={data.nextEvent} />
+              <>
+                <EventCard event={data.nextEvent} />
+                <NextEventTools event={data.nextEvent} />
+              </>
             ) : (
               <p>
                 {t("dashboard.noNextEvent")} <Link to="/events">{t("dashboard.browseEvents")}</Link>
