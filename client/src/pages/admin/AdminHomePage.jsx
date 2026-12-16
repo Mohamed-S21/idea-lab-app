@@ -59,6 +59,9 @@ export function AdminHomePage() {
         <Link to="/admin/gallery" className="button">
           {t("admin.manageGallery")}
         </Link>
+        <Link to="/admin/forms" className="button">
+          {t("admin.manageForms")}
+        </Link>
       </p>
     </div>
   );

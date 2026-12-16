@@ -1,4 +1,4 @@
-// Admin, under the event form: the checklist (with progress), the teams and the documents.
+// Admin, under the event form: check-in, the checklist (with progress), the teams and the documents.
 import { useState } from "react";
 import { api } from "../../api/client.js";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
@@ -6,6 +6,7 @@ import { useApi } from "../../hooks/useApi.js";
 import { downloadDocument, formatSize } from "../../utils/documents.js";
 import { FormField } from "../FormField.jsx";
 import { ErrorMessage } from "../ErrorMessage.jsx";
+import { CheckInPanel } from "./CheckInPanel.jsx";
 
 function ChecklistEditor({ eventId }) {
   const { t, pick } = useLanguage();
@@ -114,6 +115,7 @@ function DocumentsList({ eventId }) {
 export function AdminEventTools({ eventId }) {
   return (
     <div className="stack section">
+      <CheckInPanel eventId={eventId} />
       <ChecklistEditor eventId={eventId} />
       <TeamsList eventId={eventId} />
       <DocumentsList eventId={eventId} />

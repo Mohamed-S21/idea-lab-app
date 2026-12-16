@@ -96,6 +96,21 @@ function LatestNews() {
   );
 }
 
+// Forms waiting for my answer (a link to the forms page).
+function FormsToAnswer() {
+  const { t } = useLanguage();
+  const { data } = useApi("/forms");
+  const waiting = (data?.forms ?? []).filter((form) => !form.answered).length;
+  if (!data || data.forms.length === 0) return null;
+  return (
+    <section className="card dashboard-side">
+      <h2>{t("forms.title")}</h2>
+      <p>{waiting > 0 ? t("forms.waiting", { n: waiting }) : t("forms.allDone")}</p>
+      <Link to="/forms" className="button button-secondary">{t("forms.open")}</Link>
+    </section>
+  );
+}
+
 export function DashboardPage() {
   const { user } = useAuth();
   const { t } = useLanguage();
@@ -155,6 +170,7 @@ export function DashboardPage() {
           </section>
 
           <div className="stack">
+            <FormsToAnswer />
             <ProfileSummary />
             <MyApplications applications={data.applications} openPositions={data.openPositions} />
           </div>

@@ -583,3 +583,19 @@ td.button-row {
   font-size: 1.25rem;
   letter-spacing: 0.15em;
 }
+
+/* ---------- Phase 7: check-in ---------- */
+
+.check-in-box img {
+  display: block;
+  margin: 0 auto 0.5rem;
+  background: var(--color-white);
+}
+
+/* The member's name, big enough to read on a phone at the entrance. */
+.check-in-name {
+  font-size: 1.75rem;
+  font-weight: bold;
+  color: var(--color-primary);
+  margin: 0;
+}

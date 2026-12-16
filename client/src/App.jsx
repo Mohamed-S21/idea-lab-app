@@ -29,6 +29,12 @@ import { AdminMembersPage } from "./pages/admin/AdminMembersPage.jsx";
 import { AdminEmailsPage } from "./pages/admin/AdminEmailsPage.jsx";
 import { AdminGalleryPage } from "./pages/admin/AdminGalleryPage.jsx";
 import { AdminContentPage } from "./pages/admin/AdminContentPage.jsx";
+import { AdminFormsPage } from "./pages/admin/AdminFormsPage.jsx";
+import { AdminFormEditPage } from "./pages/admin/AdminFormEditPage.jsx";
+import { AdminFormResponsesPage } from "./pages/admin/AdminFormResponsesPage.jsx";
+import { CheckInPage } from "./pages/admin/CheckInPage.jsx";
+import { FormsPage } from "./pages/forms/FormsPage.jsx";
+import { FormPage } from "./pages/forms/FormPage.jsx";
 
 export function App() {
   return (
@@ -55,6 +61,10 @@ export function App() {
         <Route element={<RequireAuth />}>
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="account" element={<AccountPage />} />
+          <Route path="forms" element={<FormsPage />} />
+          <Route path="forms/:id" element={<FormPage />} />
+          {/* Opened by scanning a member's QR code; the page itself checks the admin role. */}
+          <Route path="check-in/:token" element={<CheckInPage />} />
         </Route>
 
         {/* Admins only */}
@@ -74,6 +84,10 @@ export function App() {
           <Route path="admin/emails" element={<AdminEmailsPage />} />
           <Route path="admin/gallery" element={<AdminGalleryPage />} />
           <Route path="admin/content" element={<AdminContentPage />} />
+          <Route path="admin/forms" element={<AdminFormsPage />} />
+          <Route path="admin/forms/new" element={<AdminFormEditPage />} />
+          <Route path="admin/forms/:id" element={<AdminFormEditPage />} />
+          <Route path="admin/forms/:id/responses" element={<AdminFormResponsesPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
