@@ -5,24 +5,61 @@ Web platform for **DAUST IDEA LAB**, the innovation club of DAUST
 
 Live site: https://client-bay-theta-44.vercel.app
 
-It has three parts:
+The whole interface is available in **English and French** (the language follows the browser; the EN/FR button saves the choice).
 
-- a **public site**: home, events, news, about (club roles), team, gallery;
-- a **member space**: event registrations with a waiting list, profile, optional applications for club roles, news, account settings;
-- an **admin area (CMS)**: events, club roles and applications, members (search, deactivate, admin role, CSV), announcements, group emails with a daily limit, gallery, site texts and pictures.
+![Home page](docs/screenshots/home.png)
 
-The interface is available in English and French.
+## Features
+
+**Visitors**
+- Home, about (club roles from the database), team (members who chose to appear), gallery, news.
+- Events with filters; an event without a date shows "Date to be announced".
+- "Add to my calendar" (.ics file) for dated events.
+
+**Members**
+- Account: register, log in, forgot / reset password, change password, profile, club emails on or off.
+- Member code (IDL-0001) and a member space with the next event, registrations, news, forms and live quizzes.
+- Event registration with a capacity and a waiting list (no club acceptance needed).
+- On the event page: entrance QR code, checklist ("what to prepare"), teams (create, join with a 6-character code, leave), document upload before a deadline (PDF, DOCX, PPTX).
+- Optional applications for club roles opened by the admin.
+- Forms (one answer, editable while the form is open).
+- Live quiz on the phone, refreshed every 2 seconds.
+- Idea board: share project ideas and vote.
+
+**Admins (CMS)**
+- Events with all fields, pictures, teams, upload deadline, checklist; registrations and documents.
+- Event day: check-in by scanning the member's QR code, or by email / member code.
+- Club roles and applications; members (search, deactivate, admin role, CSV; the last admin is protected).
+- Announcements (public or members only), group emails with preview, confirmation, daily limit and log.
+- Site texts and pictures in EN/FR, gallery.
+- Forms with an answers table and CSV export; live quizzes with a projector screen; attendance statistics.
+
+| Member space | Live quiz on a phone |
+|---|---|
+| ![Member space](docs/screenshots/dashboard.png) | ![Live quiz](docs/screenshots/quiz-phone.png) |
+
+| Events | Idea board |
+|---|---|
+| ![Events](docs/screenshots/events.png) | ![Idea board](docs/screenshots/ideas.png) |
+
+| Administration | Quiz projector screen |
+|---|---|
+| ![Administration](docs/screenshots/admin.png) | ![Quiz live screen](docs/screenshots/quiz-live.png) |
+
+*Screenshots taken with fictional demo accounts ("Demo"); the numbers on the admin page include them.*
 
 ## Stack
 
 | Part | Technologies |
 |---|---|
 | `client/` | React, Vite, React Router 7, plain JavaScript and CSS |
-| `server/` | Node.js (ES modules), Express 5, Prisma 7, express-session, bcryptjs, multer, express-rate-limit |
+| `server/` | Node.js (ES modules), Express 5, Prisma 7, express-session, bcryptjs, multer, express-rate-limit, qrcode, resend |
 | Database | Supabase Postgres (session pooler, TLS with certificate check) |
 | Files | Supabase Storage (`public-images`, `private-docs`), only used by the server |
 | Emails | Resend (or printed in the terminal with `EMAIL_MODE=console`) |
 | Hosting | Frontend on Vercel (forwards `/api` to Render), backend on Render |
+
+Live updates use **polling** (a request every 2 seconds), not WebSockets: simple, and enough for a club quiz.
 
 ## Run it on your computer
 
@@ -51,21 +88,27 @@ In development, Vite forwards `/api` to the Express server, so the browser sees 
 ## Deployment
 
 - **Render** (root directory `server`): build `npm ci && npm run build` (runs `prisma migrate deploy`), start `npm start`, environment variables from `server/.env.example`.
-- **Vercel** (root directory `client`): `client/vercel.json` forwards `/api/:path*` to Render and serves `index.html` for every other path.
+- **Vercel** (root directory `client`): `client/vercel.json` forwards `/api/:path*` to Render, serves `index.html` for every other path and adds the security headers.
 
 ## Security choices
 
-- Login with a session stored in the database (express-session + a small Prisma store); the session id is regenerated at login.
-- Session cookie: `httpOnly`, `sameSite: lax`, `secure` in production, 2 hours of inactivity.
-- Passwords hashed with bcrypt (cost 12); a wrong email and a wrong password take the same time.
-- Every rule is checked by the server: `requireAuth` (401) and `requireRole("ADMIN")` (403); registration never accepts a role; the last active admin cannot be removed.
-- Every input is validated on the server; all errors use one shape: `{ "error": { "code", "message", "details?" } }`.
-- Rate limits on login, registration, forgot password and change password (sized for a shared campus IP).
-- Forgot password: same answer for every email, random token stored as a SHA-256 hash, valid 30 minutes, used once, ends all sessions.
-- Uploads: 5 MB, real file type read from the first bytes, random file names; the Supabase secret key never reaches the browser.
-- Group emails: preview and confirmation, daily limit with a reserve for password resets, signed unsubscribe links.
-- CSV exports are protected against formula injection; the API answers with `Cache-Control: no-store`.
+- **Sessions**: stored in the database (express-session + a small Prisma store); new session id at login; cookie `httpOnly`, `sameSite: lax`, `secure` in production; logged out after 2 hours without activity.
+- **Passwords**: bcrypt (cost 12); a wrong email and a wrong password take the same time; forgot password gives the same answer for every email, uses a random token stored as a SHA-256 hash, valid 30 minutes, used once, and ends all sessions.
+- **Rights**: every rule is checked by the server (`requireAuth` 401, `requireRole("ADMIN")` 403); registration never accepts a role; members only read and change their own data; private documents answer 404 to people who may not see them.
+- **Input**: everything validated on the server; one error shape `{ "error": { "code", "message", "details?" } }` translated by React.
+- **Race conditions**: last seat, last team place, double QR scan, double quiz answer and "remove the last admin" are protected by row locks or unique constraints in the database.
+- **Rate limits** on login, registration, forgot password and change password (sized for the shared campus IP), plus daily caps on reset emails and ideas.
+- **Files**: real type read from the first bytes, 5 MB pictures / 10 MB documents, random names; private documents only through 60-second signed links; the Supabase secret key never reaches the browser.
+- **Quiz**: timing and points computed with the server's clock; the right answer is never sent before the question closes.
+- **HTTP headers**: `Content-Security-Policy` (only our own scripts), `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`; `Cache-Control: no-store` on the API.
+- **CSV exports** are protected against formula injection.
 
-## Not done yet
+## Tests
 
-Event checklists, teams, document uploads, QR check-in, forms and the live quiz are planned for the next phases.
+Each phase was tested against the real API (locally through the Vite proxy and online through Vercel → Render) with scripted checks, including concurrent requests, and in the browser at desktop and phone sizes. Test accounts use `@example.test` addresses and are deleted after each run.
+
+## Known limits
+
+- Without a verified email domain, Resend only delivers to the address of the Resend account.
+- The development computer and the live site share one Supabase project.
+- `npm audit` reports 3 issues in a dependency of the Prisma command-line tool; the only fix is a major downgrade of Prisma, so it is not applied.
