@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { api } from "../../api/client.js";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { FormField } from "../../components/FormField.jsx";
+import { ImageUpload } from "../../components/ImageUpload.jsx";
 import { ErrorMessage } from "../../components/ErrorMessage.jsx";
 import { Badge, STATUS_TONES } from "../../components/Badge.jsx";
 import { formatDate } from "../../utils/dates.js";
@@ -66,6 +67,7 @@ export function AdminPositionPage() {
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [holder, setHolder] = useState(null);
+  const [photo, setPhoto] = useState({ url: "", uploaded: false });
   const [applications, setApplications] = useState([]);
   const [loading, setLoading] = useState(!isNew);
   const [error, setError] = useState(null);
@@ -83,6 +85,7 @@ export function AdminPositionPage() {
         sortOrder: position.sortOrder,
       });
       setHolder(position.holder);
+      setPhoto({ url: position.photoUrl, uploaded: position.hasUploadedPhoto });
       setApplications(data.applications);
     });
   }
@@ -208,6 +211,19 @@ export function AdminPositionPage() {
           )}
         </div>
       </form>
+
+      {!isNew && (
+        <section className="card section">
+          <ImageUpload
+            label={t("images.rolePhoto")}
+            imageUrl={photo.url}
+            uploadPath={`/admin/positions/${id}/photo`}
+            deletePath={photo.uploaded ? `/admin/positions/${id}/photo` : undefined}
+            onDone={(data) => setPhoto({ url: data.position.photoUrl, uploaded: data.position.hasUploadedPhoto })}
+          />
+          <p className="field-hint">{t("images.rolePhotoHint")}</p>
+        </section>
+      )}
 
       {!isNew && (
         <section className="section">

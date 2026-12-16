@@ -53,6 +53,12 @@ export function AdminHomePage() {
         <Link to="/admin/emails" className="button">
           {t("admin.sendEmails")}
         </Link>
+        <Link to="/admin/content" className="button">
+          {t("admin.manageContent")}
+        </Link>
+        <Link to="/admin/gallery" className="button">
+          {t("admin.manageGallery")}
+        </Link>
       </p>
     </div>
   );

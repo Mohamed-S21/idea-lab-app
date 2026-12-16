@@ -5,9 +5,11 @@ import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { CONTACT_EMAIL, MYDAUST_URL } from "../../constants.js";
 import { useApi } from "../../hooks/useApi.js";
 import { PositionCard } from "../../components/PositionCard.jsx";
+import { useSiteContent } from "../../content/SiteContentContext.jsx";
 
 export function AboutPage() {
   const { t } = useLanguage();
+  const { text, image } = useSiteContent();
   const positions = useApi("/positions");
 
   return (
@@ -17,10 +19,10 @@ export function AboutPage() {
       <section className="two-columns">
         <div>
           <h2>{t("about.missionTitle")}</h2>
-          <p>{t("about.mission")}</p>
-          <p>{t("about.history")}</p>
+          <p className="pre-line">{text("about.mission")}</p>
+          <p className="pre-line">{text("about.history")}</p>
         </div>
-        <img className="photo" src="/images/campus.jpg" alt={t("about.campusAlt")} width="1200" height="900" />
+        <img className="photo" src={image("about.picture", "/images/campus.jpg")} alt={t("about.campusAlt")} width="1200" height="900" />
       </section>
 
       <section className="section">

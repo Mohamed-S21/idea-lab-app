@@ -5,6 +5,7 @@ import { Link, useNavigate, useParams } from "react-router";
 import { api } from "../../api/client.js";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { FormField } from "../../components/FormField.jsx";
+import { ImageUpload } from "../../components/ImageUpload.jsx";
 import { ErrorMessage } from "../../components/ErrorMessage.jsx";
 import { Badge, STATUS_TONES } from "../../components/Badge.jsx";
 import { fromLocalInputValue, toLocalInputValue } from "../../utils/dates.js";
@@ -37,6 +38,7 @@ export function AdminEventFormPage() {
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [registrations, setRegistrations] = useState([]);
+  const [imageUrl, setImageUrl] = useState("");
   const [loading, setLoading] = useState(!isNew);
   const [error, setError] = useState(null);
   const [message, setMessage] = useState("");
@@ -48,6 +50,7 @@ export function AdminEventFormPage() {
       .then((data) => {
         setForm(toForm(data.event));
         setRegistrations(data.registrations);
+        setImageUrl(data.event.imageUrl);
       })
       .catch(setError)
       .finally(() => setLoading(false));
@@ -176,6 +179,19 @@ export function AdminEventFormPage() {
           )}
         </div>
       </form>
+
+      {/* The picture is saved at once (its own request), after the event exists. */}
+      {!isNew && (
+        <section className="card section">
+          <ImageUpload
+            label={t("images.eventPicture")}
+            imageUrl={imageUrl}
+            uploadPath={`/admin/events/${id}/image`}
+            deletePath={`/admin/events/${id}/image`}
+            onDone={(data) => setImageUrl(data.event.imageUrl)}
+          />
+        </section>
+      )}
 
       {!isNew && (
         <section className="section">

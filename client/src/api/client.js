@@ -2,6 +2,7 @@
 // - always the same "/api" prefix (Vite or Vercel forwards it to Express)
 // - always send the session cookie
 // - always turn an error answer into an ApiError with the server's code
+// - a file is sent with "formData" (the browser sets the multipart header itself)
 
 export class ApiError extends Error {
   constructor(status, code, message, details) {
@@ -12,14 +13,14 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(path, { method = "GET", body } = {}) {
+export async function api(path, { method = "GET", body, formData } = {}) {
   let response;
   try {
     response = await fetch(`/api${path}`, {
       method,
       credentials: "include",
       headers: body === undefined ? {} : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: formData ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
   } catch {
     // No answer at all: the network is down or the server is off.

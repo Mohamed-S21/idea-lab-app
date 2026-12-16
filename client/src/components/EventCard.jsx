@@ -20,6 +20,8 @@ export function EventCard({ event }) {
 
   return (
     <article className={`card event-card${event.isPast ? " is-past" : ""}`}>
+      {/* Decorative here (alt=""): the title right below says what the event is. */}
+      {event.imageUrl && <img className="card-image" src={event.imageUrl} alt="" loading="lazy" />}
       <h3>
         <Link to={`/events/${event.id}`}>{pick(event.titleEn, event.titleFr)}</Link>
       </h3>

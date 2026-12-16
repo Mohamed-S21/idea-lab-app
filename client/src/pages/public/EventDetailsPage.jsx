@@ -40,6 +40,7 @@ export function EventDetailsPage() {
         {event.status === "CANCELLED" && <Badge tone="danger">{t("events.cancelled")}</Badge>}
       </div>
       <h1>{pick(event.titleEn, event.titleFr)}</h1>
+      {event.imageUrl && <img className="photo event-photo" src={event.imageUrl} alt="" />}
 
       <div className="two-columns">
         <div>

@@ -27,6 +27,8 @@ import { AdminAnnouncementsPage } from "./pages/admin/AdminAnnouncementsPage.jsx
 import { AdminAnnouncementFormPage } from "./pages/admin/AdminAnnouncementFormPage.jsx";
 import { AdminMembersPage } from "./pages/admin/AdminMembersPage.jsx";
 import { AdminEmailsPage } from "./pages/admin/AdminEmailsPage.jsx";
+import { AdminGalleryPage } from "./pages/admin/AdminGalleryPage.jsx";
+import { AdminContentPage } from "./pages/admin/AdminContentPage.jsx";
 
 export function App() {
   return (
@@ -70,6 +72,8 @@ export function App() {
           <Route path="admin/announcements/:id" element={<AdminAnnouncementFormPage />} />
           <Route path="admin/members" element={<AdminMembersPage />} />
           <Route path="admin/emails" element={<AdminEmailsPage />} />
+          <Route path="admin/gallery" element={<AdminGalleryPage />} />
+          <Route path="admin/content" element={<AdminContentPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

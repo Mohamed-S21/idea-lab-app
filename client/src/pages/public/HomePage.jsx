@@ -5,9 +5,12 @@ import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";
 import { EventCard } from "../../components/EventCard.jsx";
 import { MYDAUST_URL } from "../../constants.js";
+import { useSiteContent } from "../../content/SiteContentContext.jsx";
 
 export function HomePage() {
   const { t } = useLanguage();
+  // text() and image(): what the admin wrote in the CMS, or the default.
+  const { text, image } = useSiteContent();
   const events = useApi("/events");
   const members = useApi("/members");
 
@@ -21,8 +24,8 @@ export function HomePage() {
       <section className="two-columns intro">
         <div>
           <h1>{t("common.appName")}</h1>
-          <p className="tagline">{t("home.tagline")}</p>
-          <p>{t("home.relaunch")}</p>
+          <p className="tagline">{text("home.tagline")}</p>
+          <p className="pre-line">{text("home.relaunch")}</p>
           <div className="button-row">
             <Link to="/join" className="button">
               {t("home.joinClub")}
@@ -39,13 +42,13 @@ export function HomePage() {
             </a>
           </div>
         </div>
-        <img src="/images/logo-square.png" alt="" width="640" height="640" />
+        <img src={image("home.picture", "/images/logo-square.png")} alt="" width="640" height="640" />
       </section>
 
       <section className="section">
         <h2>{t("home.whatTitle")}</h2>
-        <p>{t("home.what1")}</p>
-        <p>{t("home.what2")}</p>
+        <p className="pre-line">{text("home.what1")}</p>
+        <p className="pre-line">{text("home.what2")}</p>
       </section>
 
       <section className="section">
@@ -63,8 +66,8 @@ export function HomePage() {
       </section>
 
       <section className="section card callout">
-        <h2>{t("home.meetupTitle")}</h2>
-        <p>{t("home.meetupText")}</p>
+        <h2>{text("home.meetupTitle")}</h2>
+        <p className="pre-line">{text("home.meetupText")}</p>
         {/* Real numbers, counted in the database. */}
         {members.data && events.data && (
           <ul className="stat-grid">

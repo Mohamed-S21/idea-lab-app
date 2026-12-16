@@ -510,3 +510,54 @@ td.button-row {
   background-color: var(--color-bg);
   border-radius: 4px;
 }
+
+/* ---------- Phase 5: pictures ---------- */
+
+/* Gallery: as many columns as fit, at least 260px wide. */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.gallery-grid .gallery-item {
+  margin: 0;
+}
+
+/* Same shape for every picture: cropped to 4:3 instead of stretched. */
+.gallery-grid img,
+.card-image {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+.event-photo {
+  max-height: 420px;
+  width: 100%;
+  object-fit: cover;
+  margin-bottom: 1rem;
+}
+
+/* Admin: preview of a picture before changing it. */
+.image-preview {
+  max-width: 320px;
+  max-height: 240px;
+  object-fit: contain;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.gallery-admin-item {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 700px) {
+  .gallery-admin-item {
+    grid-template-columns: 1fr;
+  }
+}
