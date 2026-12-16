@@ -7,6 +7,17 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { ErrorMessage } from "./ErrorMessage.jsx";
 
+// "Add to my calendar": a normal link to the .ics file (opens the phone's calendar).
+function CalendarLink({ event }) {
+  const { language, t } = useLanguage();
+  if (!event.startsAt || event.isPast || event.status !== "PUBLISHED") return null;
+  return (
+    <a href={`/api/events/${event.id}/calendar.ics?lang=${language}`} className="button button-secondary" download>
+      {t("events.addToCalendar")}
+    </a>
+  );
+}
+
 export function RegistrationBox({ event, onChange }) {
   const { user } = useAuth();
   const { t } = useLanguage();
@@ -29,6 +40,7 @@ export function RegistrationBox({ event, onChange }) {
         <Link to={`/login?next=${next}`} className="button">
           {t("events.loginToRegister")}
         </Link>
+        <CalendarLink event={event} />
       </aside>
     );
   }
@@ -78,6 +90,7 @@ export function RegistrationBox({ event, onChange }) {
           </button>
         </>
       )}
+      <CalendarLink event={event} />
     </aside>
   );
 }

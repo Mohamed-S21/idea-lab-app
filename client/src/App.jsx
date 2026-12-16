@@ -40,6 +40,8 @@ import { QuizPlayPage } from "./pages/quiz/QuizPlayPage.jsx";
 import { AdminQuizzesPage } from "./pages/admin/AdminQuizzesPage.jsx";
 import { AdminQuizEditPage } from "./pages/admin/AdminQuizEditPage.jsx";
 import { AdminQuizLivePage } from "./pages/admin/AdminQuizLivePage.jsx";
+import { AdminStatsPage } from "./pages/admin/AdminStatsPage.jsx";
+import { IdeasPage } from "./pages/ideas/IdeasPage.jsx";
 
 export function App() {
   return (
@@ -70,6 +72,7 @@ export function App() {
           <Route path="forms/:id" element={<FormPage />} />
           <Route path="quizzes" element={<QuizzesPage />} />
           <Route path="quizzes/:id" element={<QuizPlayPage />} />
+          <Route path="ideas" element={<IdeasPage />} />
           {/* Opened by scanning a member's QR code; the page itself checks the admin role. */}
           <Route path="check-in/:token" element={<CheckInPage />} />
         </Route>
@@ -99,6 +102,7 @@ export function App() {
           <Route path="admin/quizzes/new" element={<AdminQuizEditPage />} />
           <Route path="admin/quizzes/:id" element={<AdminQuizEditPage />} />
           <Route path="admin/quizzes/:id/live" element={<AdminQuizLivePage />} />
+          <Route path="admin/stats" element={<AdminStatsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

@@ -46,7 +46,7 @@ export function Header() {
   }
 
   const links = [...PUBLIC_LINKS];
-  if (user) links.push({ to: "/dashboard", label: "nav.dashboard" });
+  if (user) links.push({ to: "/ideas", label: "nav.ideas" }, { to: "/dashboard", label: "nav.dashboard" });
   if (user?.role === "ADMIN") links.push({ to: "/admin", label: "nav.admin" });
 
   return (

@@ -32,6 +32,7 @@ export const en = {
     logout: "Log out",
     mainNavigation: "Main navigation",
     news: "News",
+    ideas: "Ideas",
   },
   footer: {
     line: "DAUST IDEA LAB · Dakar American University of Science and Technology (DAUST) · {year}",
@@ -152,6 +153,7 @@ export const en = {
     },
     statuses: { DRAFT: "Draft", PUBLISHED: "Published", CANCELLED: "Cancelled" },
     myStatuses: { REGISTERED: "Registered", WAITLISTED: "Waiting list", CANCELLED: "Cancelled" },
+    addToCalendar: "Add to my calendar",
   },
   auth: {
     loginTitle: "Log in",
@@ -322,6 +324,7 @@ export const en = {
     manageGallery: "Gallery",
     manageForms: "Forms",
     manageQuizzes: "Live quizzes",
+    stats: "Attendance",
   },
   password: {
     forgotLink: "Forgot your password?",
@@ -634,6 +637,33 @@ export const en = {
     answerCount: "{n} answer(s)",
     answered: "{n} answer(s) received.",
   },
+  ideas: {
+    title: "Idea board",
+    intro: "Share a project idea and vote for the ones you would like to build with the club.",
+    share: "Share an idea",
+    ideaTitle: "Your idea in one sentence",
+    description: "More details",
+    publish: "Publish my idea",
+    sent: "Your idea is on the board.",
+    listTitle: "Ideas ({n})",
+    none: "No idea yet: be the first!",
+    votes: "votes",
+    by: "by {name} · {date}",
+    vote: "Vote",
+    voted: "Voted ✓",
+    hidden: "Hidden",
+    hide: "Hide",
+    show: "Show again",
+    confirmDelete: "Delete this idea for good?",
+  },
+  stats: {
+    title: "Attendance",
+    registered: "Registered",
+    waitlisted: "Waiting list",
+    present: "Present",
+    rate: "Attendance rate",
+    quizPlayers: "Quiz players",
+  },
   notFound: {
     title: "Page not found",
     text: "This page does not exist.",
@@ -691,6 +721,9 @@ export const en = {
     NO_MORE_QUESTIONS: "This was the last question.",
     QUESTION_CLOSED: "Too late: this question is closed.",
     ALREADY_ANSWERED: "You already answered this question.",
+    DATE_NOT_SET: "The date of this event is not known yet.",
+    OWN_IDEA: "You cannot vote for your own idea.",
+    TOO_MANY_IDEAS: "5 ideas a day at most. Come back tomorrow!",
   },
   // Translations of the field error codes (details of a VALIDATION_ERROR).
   fieldErrors: {

@@ -662,3 +662,32 @@ button.quiz-option:hover:not(:disabled) {
 .quiz-option-edit .field {
   flex: 1;
 }
+
+/* ---------- Phase 9: ideas and stats ---------- */
+
+/* An idea: the number of votes on the left, the text on the right. */
+.idea-card {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.idea-votes {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 1.5rem;
+  color: var(--color-primary);
+}
+
+.idea-votes .label {
+  font-size: 0.8rem;
+}
+
+.rate {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
