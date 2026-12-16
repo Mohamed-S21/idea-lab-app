@@ -1,6 +1,7 @@
 // Helpers about events: reading the admin form, deciding if an event is over,
 // and building the JSON we send to React.
 import { createValidator } from "./validation.js";
+import { publicImageUrl } from "../services/storage.js";
 
 export const EVENT_TYPES = ["WORKSHOP", "PITCH", "NETWORKING", "HACKATHON", "TALK", "MEETUP", "COMPETITION", "OTHER"];
 export const EVENT_STATUSES = ["DRAFT", "PUBLISHED", "CANCELLED"];
@@ -73,6 +74,7 @@ export function toEventResponse(event, counts, myStatus = null) {
     startsAt: event.startsAt,
     endsAt: event.endsAt,
     capacity: event.capacity,
+    imageUrl: publicImageUrl(event.imagePath),
     registeredCount: registered,
     waitlistCount: counts?.waitlisted ?? 0,
     spotsLeft: event.capacity === null ? null : Math.max(0, event.capacity - registered),

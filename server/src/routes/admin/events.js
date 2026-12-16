@@ -6,6 +6,8 @@ import { parseId } from "../../utils/validation.js";
 import { readEventInput, sortEvents, toEventResponse } from "../../utils/events.js";
 import { memberCode } from "../../utils/users.js";
 import { countRegistrations, updateEventAndFillSpots } from "../../services/registrations.js";
+import { imageUpload, requireFile } from "../../middleware/upload.js";
+import { deleteImage, replaceImage } from "../../services/storage.js";
 
 export const adminEventsRouter = Router();
 
@@ -75,5 +77,32 @@ adminEventsRouter.delete("/:id", async (req, res) => {
     throw new AppError(409, "EVENT_NOT_DELETABLE", "Only a draft without registrations can be deleted.");
   }
   await prisma.event.delete({ where: { id } });
+  await deleteImage(event.imagePath);
   res.json({ ok: true });
+});
+
+// POST /api/admin/events/:id/image (form field "file") -> the picture of the event
+adminEventsRouter.post("/:id/image", imageUpload, async (req, res) => {
+  const id = parseId(req.params.id);
+  requireFile(req);
+  const current = await prisma.event.findUnique({ where: { id } });
+  if (!current) throw notFound("Event");
+
+  const event = await replaceImage(req.file, "events", current.imagePath, (imagePath) =>
+    prisma.event.update({ where: { id }, data: { imagePath } }),
+  );
+  const counts = await countRegistrations([id]);
+  res.json({ event: toEventResponse(event, counts.get(id)) });
+});
+
+// DELETE /api/admin/events/:id/image
+adminEventsRouter.delete("/:id/image", async (req, res) => {
+  const id = parseId(req.params.id);
+  const current = await prisma.event.findUnique({ where: { id } });
+  if (!current) throw notFound("Event");
+
+  const event = await prisma.event.update({ where: { id }, data: { imagePath: "" } });
+  await deleteImage(current.imagePath);
+  const counts = await countRegistrations([id]);
+  res.json({ event: toEventResponse(event, counts.get(id)) });
 });

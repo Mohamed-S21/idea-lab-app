@@ -8,6 +8,8 @@ import { eventsRouter } from "./events.js";
 import { membersRouter } from "./members.js";
 import { positionsRouter } from "./positions.js";
 import { announcementsRouter } from "./announcements.js";
+import { galleryRouter } from "./gallery.js";
+import { contentRouter } from "./content.js";
 import { dashboardRouter } from "./dashboard.js";
 import { adminOverviewRouter } from "./admin/overview.js";
 import { adminEventsRouter } from "./admin/events.js";
@@ -16,6 +18,8 @@ import { adminPositionsRouter } from "./admin/positions.js";
 import { adminAnnouncementsRouter } from "./admin/announcements.js";
 import { adminMembersRouter } from "./admin/members.js";
 import { adminEmailsRouter } from "./admin/emails.js";
+import { adminGalleryRouter } from "./admin/gallery.js";
+import { adminContentRouter } from "./admin/content.js";
 
 export const apiRouter = Router();
 
@@ -32,6 +36,8 @@ apiRouter.use("/events", eventsRouter);
 apiRouter.use("/members", membersRouter);
 apiRouter.use("/positions", positionsRouter);
 apiRouter.use("/announcements", announcementsRouter);
+apiRouter.use("/gallery", galleryRouter);
+apiRouter.use("/content", contentRouter);
 
 // Logged-in members only.
 apiRouter.use("/dashboard", requireAuth, dashboardRouter);
@@ -46,4 +52,6 @@ adminRouter.use("/applications", adminApplicationsRouter);
 adminRouter.use("/announcements", adminAnnouncementsRouter);
 adminRouter.use("/members", adminMembersRouter);
 adminRouter.use("/emails", adminEmailsRouter);
+adminRouter.use("/gallery", adminGalleryRouter);
+adminRouter.use("/content", adminContentRouter);
 apiRouter.use("/admin", adminRouter);

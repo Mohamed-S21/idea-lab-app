@@ -5,11 +5,17 @@ import { prisma } from "../db/prisma.js";
 import { requireAuth } from "../middleware/auth.js";
 import { AppError, notFound } from "../utils/AppError.js";
 import { createValidator, parseId } from "../utils/validation.js";
+import { publicImageUrl } from "../services/storage.js";
 
 export const positionsRouter = Router();
 
 // Order of the bureau on the site: sortOrder first, then creation order.
 export const POSITION_ORDER = [{ sortOrder: "asc" }, { id: "asc" }];
+
+// An uploaded photo first, else the picture shipped with the site, else none.
+export function positionPhotoUrl(position) {
+  return position.photoPath ? publicImageUrl(position.photoPath) : position.photoUrl;
+}
 
 // A role is public: the holder's full name is shown (they accepted the role).
 export function toPositionResponse(position, myStatus = null, userId = null) {
@@ -20,7 +26,7 @@ export function toPositionResponse(position, myStatus = null, userId = null) {
     descriptionEn: position.descriptionEn,
     descriptionFr: position.descriptionFr,
     isOpen: position.isOpen,
-    photoUrl: position.photoUrl,
+    photoUrl: positionPhotoUrl(position),
     holder: position.holder ? { name: `${position.holder.firstName} ${position.holder.lastName}` } : null,
     isMyRole: userId !== null && position.holderId === userId,
     myStatus,
