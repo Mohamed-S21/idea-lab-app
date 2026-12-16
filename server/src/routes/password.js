@@ -16,24 +16,33 @@ export const passwordRouter = Router();
 const RESET_LINK_MINUTES = 30;
 // No new email while the last link is younger than this, still valid and unused.
 const RESEND_AFTER_MINUTES = 5;
+// At most this many links a day for one account.
+const LINKS_PER_ACCOUNT_PER_DAY = 3;
+const ONE_DAY = 24 * 60 * 60 * 1000;
 
 // Creates a reset link for this email (if it has an active account) and emails it.
 async function sendResetLink(email) {
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user || !user.isActive) return;
 
-  // One link at a time: someone who knows your email cannot fill your inbox
-  // (the checks are in the database, so they still work after a restart).
+  // Limits per account, so someone who knows your email cannot fill your inbox
+  // or use up the reset emails of the day (checked in the database,
+  // so they still work after a server restart):
+  // - one link at a time (no new email for 5 minutes while the last link still works);
+  // - at most 3 links a day.
   const now = Date.now();
-  const recentLink = await prisma.passwordResetToken.findFirst({
-    where: {
-      userId: user.id,
-      usedAt: null,
-      expiresAt: { gt: new Date(now) },
-      createdAt: { gte: new Date(now - RESEND_AFTER_MINUTES * 60 * 1000) },
-    },
-  });
-  if (recentLink) return;
+  const [recentLink, linksToday] = await Promise.all([
+    prisma.passwordResetToken.findFirst({
+      where: {
+        userId: user.id,
+        usedAt: null,
+        expiresAt: { gt: new Date(now) },
+        createdAt: { gte: new Date(now - RESEND_AFTER_MINUTES * 60 * 1000) },
+      },
+    }),
+    prisma.passwordResetToken.count({ where: { userId: user.id, createdAt: { gte: new Date(now - ONE_DAY) } } }),
+  ]);
+  if (recentLink || linksToday >= LINKS_PER_ACCOUNT_PER_DAY) return;
 
   // Reset emails have their own daily cap, so they cannot use up the group emails,
   // and they stop when no email is left today.
@@ -44,9 +53,11 @@ async function sendResetLink(email) {
   }
 
   const token = randomToken();
-  // Only the newest link works: the older unused links of this user are deleted.
+  // Only the newest link works: the older unused links are marked as used
+  // (kept, so we can count the links of the day). Links older than a week are deleted.
   await prisma.$transaction([
-    prisma.passwordResetToken.deleteMany({ where: { userId: user.id, usedAt: null } }),
+    prisma.passwordResetToken.updateMany({ where: { userId: user.id, usedAt: null }, data: { usedAt: new Date(now) } }),
+    prisma.passwordResetToken.deleteMany({ where: { createdAt: { lt: new Date(now - 7 * ONE_DAY) } } }),
     prisma.passwordResetToken.create({
       data: {
         userId: user.id,
