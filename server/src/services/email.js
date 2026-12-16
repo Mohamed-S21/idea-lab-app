@@ -39,6 +39,15 @@ export async function getEmailQuota() {
   };
 }
 
+// How many password reset emails were sent today.
+export async function countResetEmailsToday() {
+  const result = await prisma.emailLog.aggregate({
+    _sum: { recipientCount: true },
+    where: { mode: env.emailMode, kind: "PASSWORD_RESET", createdAt: { gte: startOfTodayUtc() } },
+  });
+  return result._sum.recipientCount ?? 0;
+}
+
 // messages: [{ to, subject, text, headers? }]. Returns how many were delivered.
 // On a Resend refusal, throws an EmailProviderError with .delivered set.
 async function deliver(messages) {

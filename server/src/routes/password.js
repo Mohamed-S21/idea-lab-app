@@ -3,7 +3,8 @@ import { Router } from "express";
 import { prisma } from "../db/prisma.js";
 import { requireAuth } from "../middleware/auth.js";
 import { changePasswordLimiter, forgotPasswordLimiter } from "../middleware/rateLimits.js";
-import { getEmailQuota, sendAndLog } from "../services/email.js";
+import { env } from "../config/env.js";
+import { countResetEmailsToday, getEmailQuota, sendAndLog } from "../services/email.js";
 import { resetPasswordEmail } from "../emails/templates.js";
 import { AppError } from "../utils/AppError.js";
 import { createValidator } from "../utils/validation.js";
@@ -13,15 +14,32 @@ import { randomToken, sha256 } from "../utils/tokens.js";
 export const passwordRouter = Router();
 
 const RESET_LINK_MINUTES = 30;
+// No new email while the last link is younger than this, still valid and unused.
+const RESEND_AFTER_MINUTES = 5;
 
 // Creates a reset link for this email (if it has an active account) and emails it.
 async function sendResetLink(email) {
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user || !user.isActive) return;
 
-  const quota = await getEmailQuota();
-  if (quota.remaining === 0) {
-    console.warn("Password reset not sent: no emails left today.");
+  // One link at a time: someone who knows your email cannot fill your inbox
+  // (the checks are in the database, so they still work after a restart).
+  const now = Date.now();
+  const recentLink = await prisma.passwordResetToken.findFirst({
+    where: {
+      userId: user.id,
+      usedAt: null,
+      expiresAt: { gt: new Date(now) },
+      createdAt: { gte: new Date(now - RESEND_AFTER_MINUTES * 60 * 1000) },
+    },
+  });
+  if (recentLink) return;
+
+  // Reset emails have their own daily cap, so they cannot use up the group emails,
+  // and they stop when no email is left today.
+  const [quota, resetsToday] = await Promise.all([getEmailQuota(), countResetEmailsToday()]);
+  if (quota.remaining === 0 || resetsToday >= env.emailResetDailyLimit) {
+    console.warn("Password reset not sent: daily email limit reached.");
     return;
   }
 

@@ -45,6 +45,9 @@ export const env = {
   // Resend free plan: 100 emails a day. Some are kept for password resets.
   emailDailyLimit: number("EMAIL_DAILY_LIMIT", 100),
   emailReservedForReset: number("EMAIL_RESERVED_FOR_RESET", 10),
+  // At most this many reset emails a day, so a robot asking for resets
+  // cannot use up the emails of the group emails.
+  emailResetDailyLimit: number("EMAIL_RESET_DAILY_LIMIT", 30),
 };
 
 if (env.emailMode === "resend" && !env.resendApiKey) {
