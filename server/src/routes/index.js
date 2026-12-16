@@ -5,11 +5,12 @@ import { requireAuth, requireRole } from "../middleware/auth.js";
 import { authRouter } from "./auth.js";
 import { eventsRouter } from "./events.js";
 import { membersRouter } from "./members.js";
-import { applicationsRouter } from "./applications.js";
+import { positionsRouter } from "./positions.js";
 import { dashboardRouter } from "./dashboard.js";
 import { adminOverviewRouter } from "./admin/overview.js";
 import { adminEventsRouter } from "./admin/events.js";
 import { adminApplicationsRouter } from "./admin/applications.js";
+import { adminPositionsRouter } from "./admin/positions.js";
 
 export const apiRouter = Router();
 
@@ -23,9 +24,9 @@ apiRouter.get("/health", async (req, res) => {
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/events", eventsRouter);
 apiRouter.use("/members", membersRouter);
+apiRouter.use("/positions", positionsRouter);
 
 // Logged-in members only.
-apiRouter.use("/application", requireAuth, applicationsRouter);
 apiRouter.use("/dashboard", requireAuth, dashboardRouter);
 
 // Everything under /api/admin needs an admin.
@@ -33,5 +34,6 @@ const adminRouter = Router();
 adminRouter.use(requireRole("ADMIN"));
 adminRouter.use("/overview", adminOverviewRouter);
 adminRouter.use("/events", adminEventsRouter);
+adminRouter.use("/positions", adminPositionsRouter);
 adminRouter.use("/applications", adminApplicationsRouter);
 apiRouter.use("/admin", adminRouter);

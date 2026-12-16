@@ -4,17 +4,22 @@ import { Router } from "express";
 import { prisma } from "../db/prisma.js";
 import { sortEvents, toEventResponse } from "../utils/events.js";
 import { countRegistrations } from "../services/registrations.js";
-import { toApplicationResponse } from "./applications.js";
 
 export const dashboardRouter = Router();
 
 dashboardRouter.get("/", async (req, res) => {
-  const [registrations, application] = await Promise.all([
+  const [registrations, applications, openPositions] = await Promise.all([
     prisma.registration.findMany({
       where: { userId: req.user.id, status: { in: ["REGISTERED", "WAITLISTED"] } },
       include: { event: true },
     }),
-    prisma.application.findUnique({ where: { userId: req.user.id } }),
+    // My applications for club roles (optional, maybe none).
+    prisma.application.findMany({
+      where: { userId: req.user.id },
+      orderBy: { createdAt: "desc" },
+      include: { position: { select: { titleEn: true, titleFr: true } } },
+    }),
+    prisma.position.count({ where: { isOpen: true } }),
   ]);
 
   // Hide drafts (an admin may have moved an event back to draft).
@@ -36,6 +41,12 @@ dashboardRouter.get("/", async (req, res) => {
     nextEvent,
     upcoming: myEvents.filter((e) => !e.isPast),
     past: myEvents.filter((e) => e.isPast),
-    application: toApplicationResponse(application),
+    applications: applications.map((a) => ({
+      id: a.id,
+      status: a.status,
+      createdAt: a.createdAt,
+      position: a.position,
+    })),
+    openPositions,
   });
 });

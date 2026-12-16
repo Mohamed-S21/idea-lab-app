@@ -1,9 +1,9 @@
-// DEMO DATA for presentations: fictional members with applications and registrations.
+// DEMO DATA for presentations: fictional members with a profile and registrations.
 //   npm run db:seed:demo   -> creates them (needs DEMO_PASSWORD in .env)
 //   npm run db:demo:clear  -> deletes them and everything they created
 // Every demo account has isDemo = true and an email ending with @demo.idealab.test,
 // so demo data can never be mixed up with real members.
-// The people are fictional: real members appear on the site only if they agree.
+// The people are fictional: real members appear on the site only if they choose to.
 import bcrypt from "bcryptjs";
 import { prisma } from "../src/db/prisma.js";
 
@@ -13,18 +13,18 @@ if (!password || password.length < 8) {
   process.exit(1);
 }
 
-// status = application status (null = no application yet). shown = appears on the Team page.
+// shown = appears on the public Team page. applies = applies for the open roles.
 const DEMO_MEMBERS = [
-  { firstName: "Awa", program: "MECHANICAL_ENGINEERING", semester: "S4", interest: "TECH", status: "ACCEPTED", shown: true },
-  { firstName: "Ibrahima", program: "COMPUTER_SCIENCE", semester: "S6", interest: "TECH", status: "ACCEPTED", shown: true },
-  { firstName: "Fatou", program: "ELECTRICAL_ENGINEERING", semester: "S2", interest: "DESIGN", status: "ACCEPTED", shown: true },
-  { firstName: "Moussa", program: "MECHANICAL_ENGINEERING", semester: "GRADUATE", interest: "ENTREPRENEURSHIP", status: "ACCEPTED", shown: true },
-  { firstName: "Mariama", program: "COMPUTER_SCIENCE", semester: "S3", interest: "COMMUNICATION", status: "ACCEPTED", shown: true },
-  { firstName: "Ousmane", program: "ELECTRICAL_ENGINEERING", semester: "S7", interest: "ENTREPRENEURSHIP", status: "ACCEPTED", shown: false },
-  { firstName: "Aminata", program: "PETROLEUM_GEOLOGY", semester: "S1", interest: "DESIGN", status: "PENDING", shown: false },
-  { firstName: "Cheikh", program: "COMPUTER_SCIENCE", semester: "S5", interest: "TECH", status: "PENDING", shown: false },
-  { firstName: "Khady", program: "PETROLEUM_GEOLOGY", semester: "S8", interest: "COMMUNICATION", status: "REJECTED", shown: false },
-  { firstName: "Babacar", program: "ELECTRICAL_ENGINEERING", semester: "S3", interest: "TECH", status: null, shown: false },
+  { firstName: "Awa", program: "MECHANICAL_ENGINEERING", semester: "S4", interest: "TECH", shown: true, applies: true },
+  { firstName: "Ibrahima", program: "COMPUTER_SCIENCE", semester: "S6", interest: "TECH", shown: true, applies: false },
+  { firstName: "Fatou", program: "ELECTRICAL_ENGINEERING", semester: "S2", interest: "DESIGN", shown: true, applies: true },
+  { firstName: "Moussa", program: "MECHANICAL_ENGINEERING", semester: "GRADUATE", interest: "ENTREPRENEURSHIP", shown: true, applies: false },
+  { firstName: "Mariama", program: "COMPUTER_SCIENCE", semester: "S3", interest: "COMMUNICATION", shown: true, applies: true },
+  { firstName: "Ousmane", program: "ELECTRICAL_ENGINEERING", semester: "S7", interest: "ENTREPRENEURSHIP", shown: false, applies: false },
+  { firstName: "Aminata", program: "PETROLEUM_GEOLOGY", semester: "S1", interest: "DESIGN", shown: true, applies: false },
+  { firstName: "Cheikh", program: "COMPUTER_SCIENCE", semester: "S5", interest: "TECH", shown: false, applies: true },
+  { firstName: "Khady", program: "PETROLEUM_GEOLOGY", semester: "S8", interest: "COMMUNICATION", shown: true, applies: false },
+  { firstName: "Babacar", program: "ELECTRICAL_ENGINEERING", semester: "S3", interest: "TECH", shown: false, applies: false },
 ];
 
 const MOTIVATIONS = {
@@ -38,6 +38,8 @@ const passwordHash = await bcrypt.hash(password, 12);
 const events = await prisma.event.findMany({ where: { status: "PUBLISHED" }, orderBy: { id: "asc" } });
 const firstMeetup = events.find((event) => event.startsAt && event.startsAt < new Date());
 const planned = events.filter((event) => event.startsAt === null);
+// Demo applications only go to roles the admin has OPENED (nothing is opened here).
+const openPositions = await prisma.position.findMany({ where: { isOpen: true } });
 
 let index = 0;
 for (const person of DEMO_MEMBERS) {
@@ -52,23 +54,20 @@ for (const person of DEMO_MEMBERS) {
       passwordHash,
       firstName: person.firstName,
       lastName: "Demo",
-      isDemo: true,
+      program: person.program,
+      semester: person.semester,
+      interest: person.interest,
       showOnSite: person.shown,
+      isDemo: true,
     },
   });
 
-  if (person.status) {
-    await prisma.application.create({
-      data: {
-        userId: user.id,
-        program: person.program,
-        semester: person.semester,
-        interest: person.interest,
-        motivation: MOTIVATIONS[person.interest],
-        status: person.status,
-        reviewedAt: person.status === "PENDING" ? null : new Date(),
-      },
-    });
+  if (person.applies) {
+    for (const position of openPositions) {
+      await prisma.application.create({
+        data: { positionId: position.id, userId: user.id, motivation: MOTIVATIONS[person.interest] },
+      });
+    }
   }
 
   // Most demo members attended the first meetup and joined one or two planned activities.
@@ -83,4 +82,7 @@ for (const person of DEMO_MEMBERS) {
 
 const count = await prisma.user.count({ where: { isDemo: true } });
 console.log(`Demo data ready: ${count} demo members (password = DEMO_PASSWORD).`);
+if (openPositions.length === 0) {
+  console.log("No open role: open one in Admin > Club roles, then run this again for demo applications.");
+}
 await prisma.$disconnect();

@@ -17,6 +17,9 @@ export function toPublicUser(user) {
     role: user.role,
     language: user.language,
     isActive: user.isActive,
+    program: user.program,
+    semester: user.semester,
+    interest: user.interest,
     showOnSite: user.showOnSite,
     createdAt: user.createdAt,
   };

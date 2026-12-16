@@ -58,7 +58,13 @@ model User {
   role         Role     @default(MEMBER)
   isActive     Boolean  @default(true)
   language     Language @default(EN)
-  // The member agrees to appear on the public Team page (only if accepted in the club).
+  // Member profile (optional). Same codes as the join form:
+  // program: COMPUTER_SCIENCE, MECHANICAL_ENGINEERING, ELECTRICAL_ENGINEERING or PETROLEUM_GEOLOGY
+  // semester: S1 to S9, or GRADUATE; interest: ENTREPRENEURSHIP, TECH, DESIGN or COMMUNICATION
+  program      String   @default("")
+  semester     String   @default("")
+  interest     String   @default("")
+  // The member agrees to appear on the public Team page.
   showOnSite   Boolean  @default(false)
   // Demo accounts (npm run db:seed:demo). npm run db:demo:clear deletes them and all their data.
   isDemo       Boolean  @default(false)
@@ -67,8 +73,9 @@ model User {
 
   sessions             Session[]
   registrations        Registration[]
-  application          Application?   @relation("ApplicationOwner")
+  applications         Application[]  @relation("ApplicationOwner")
   reviewedApplications Application[]  @relation("ApplicationReviewer")
+  heldPositions        Position[]
 }
 
 // One row per login session (used by our express-session store).
@@ -126,16 +133,32 @@ model Registration {
   @@index([eventId, status, queuedAt])
 }
 
-// A request to join the club. One per user (userId is unique).
-// program: COMPUTER_SCIENCE, MECHANICAL_ENGINEERING, ELECTRICAL_ENGINEERING or PETROLEUM_GEOLOGY.
-// semester: S1 to S9, or GRADUATE.
-// interest: ENTREPRENEURSHIP, TECH, DESIGN or COMMUNICATION (all checked by the server).
+// A role in the club bureau (President, Communications Lead...).
+// The admin opens a position (isOpen) to receive applications, and closes it.
+// holder = the member who has the role (set when the admin accepts an application).
+model Position {
+  id            Int      @id @default(autoincrement())
+  titleEn       String   @default("")
+  titleFr       String   @default("")
+  descriptionEn String   @default("")
+  descriptionFr String   @default("")
+  isOpen        Boolean  @default(false)
+  sortOrder     Int      @default(0)
+  photoUrl      String   @default("")
+  holderId      Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  holder       User?         @relation(fields: [holderId], references: [id], onDelete: SetNull)
+  applications Application[]
+}
+
+// An application of a member for one position. Optional: being a member
+// does not need an application. One application per member and per position.
 model Application {
   id           Int               @id @default(autoincrement())
-  userId       Int               @unique
-  program      String            @default("")
-  semester     String            @default("")
-  interest     String            @default("")
+  positionId   Int
+  userId       Int
   motivation   String
   skills       String            @default("")
   status       ApplicationStatus @default(PENDING)
@@ -144,6 +167,10 @@ model Application {
   createdAt    DateTime          @default(now())
   updatedAt    DateTime          @updatedAt
 
-  user       User  @relation("ApplicationOwner", fields: [userId], references: [id], onDelete: Cascade)
-  reviewedBy User? @relation("ApplicationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  position   Position @relation(fields: [positionId], references: [id], onDelete: Cascade)
+  user       User     @relation("ApplicationOwner", fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy User?    @relation("ApplicationReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+
+  @@unique([positionId, userId])
+  @@index([status])
 }

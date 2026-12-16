@@ -9,6 +9,7 @@ import { startSession, endSession } from "../session/sessionHelpers.js";
 import { AppError } from "../utils/AppError.js";
 import { createValidator } from "../utils/validation.js";
 import { toPublicUser } from "../utils/users.js";
+import { readProfileInput } from "../utils/profile.js";
 
 export const authRouter = Router();
 
@@ -97,13 +98,11 @@ authRouter.get("/me", (req, res) => {
   res.json({ user: req.user ? toPublicUser(req.user) : null });
 });
 
-// PUT /api/auth/me/show-on-site -> the member agrees (or not) to appear on the Team page.
-authRouter.put("/me/show-on-site", requireAuth, async (req, res) => {
-  const check = createValidator(req.body);
-  const showOnSite = check.boolean("showOnSite");
-  check.done();
-
-  const user = await prisma.user.update({ where: { id: req.user.id }, data: { showOnSite } });
+// PUT /api/auth/me/profile -> major, semester, area of interest and
+// the choice to appear on the public Team page. All optional.
+authRouter.put("/me/profile", requireAuth, async (req, res) => {
+  const data = readProfileInput(req.body);
+  const user = await prisma.user.update({ where: { id: req.user.id }, data });
   res.json({ user: toPublicUser(user) });
 });
 
