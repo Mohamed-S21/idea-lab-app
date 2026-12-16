@@ -23,6 +23,7 @@ import { adminEmailsRouter } from "./admin/emails.js";
 import { adminGalleryRouter } from "./admin/gallery.js";
 import { adminContentRouter } from "./admin/content.js";
 import { adminEventToolsRouter } from "./admin/eventTools.js";
+import { adminCheckInRouter } from "./admin/checkIn.js";
 
 export const apiRouter = Router();
 
@@ -62,4 +63,5 @@ adminRouter.use("/members", adminMembersRouter);
 adminRouter.use("/emails", adminEmailsRouter);
 adminRouter.use("/gallery", adminGalleryRouter);
 adminRouter.use("/content", adminContentRouter);
+adminRouter.use("/", adminCheckInRouter);
 apiRouter.use("/admin", adminRouter);

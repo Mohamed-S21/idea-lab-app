@@ -47,6 +47,7 @@ adminEventsRouter.get("/:id", async (req, res) => {
       id: r.id,
       status: r.status,
       queuedAt: r.queuedAt,
+      checkedInAt: r.checkedInAt,
       user: { ...r.user, memberCode: memberCode(r.user.id) },
     })),
   });

@@ -5,6 +5,7 @@ import { prisma } from "../db/prisma.js";
 import { requireAuth } from "../middleware/auth.js";
 import { AppError, notFound } from "../utils/AppError.js";
 import { createValidator, parseId } from "../utils/validation.js";
+import { getMemberQr } from "../services/checkIn.js";
 import { createTeam, findMyTeam, joinTeam, leaveTeam, requireTeamEvent, toTeamResponse } from "../services/teams.js";
 
 export const eventSpaceRouter = Router();
@@ -98,4 +99,9 @@ eventSpaceRouter.delete("/:id/my-team", requireAuth, async (req, res) => {
   });
   if (!left) throw new AppError(404, "NOT_IN_TEAM", "You are not in a team for this event.");
   res.json({ team: null });
+});
+
+// GET /api/events/:id/check-in-qr -> my QR code for the event day
+eventSpaceRouter.get("/:id/check-in-qr", requireAuth, async (req, res) => {
+  res.json(await getMemberQr(req.user.id, parseId(req.params.id)));
 });

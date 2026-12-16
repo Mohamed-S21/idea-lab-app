@@ -94,6 +94,7 @@ model User {
   checklistChecks      ChecklistCheck[]
   teamMemberships      TeamMember[]
   documents            Document[]
+  formResponses        FormResponse[]
 }
 
 // One row per login session (used by our express-session store).
@@ -142,6 +143,7 @@ model Event {
   teams          Team[]
   teamMembers    TeamMember[]
   documents      Document[]
+  forms          Form[]
 
   @@index([status, startsAt])
 }
@@ -153,6 +155,10 @@ model Registration {
   userId    Int
   status    RegistrationStatus @default(REGISTERED)
   queuedAt  DateTime           @default(now())
+  // Check-in on the event day. The member shows a QR code with this random token;
+  // an admin scans it. Created the first time the member opens the QR code.
+  checkInToken String?   @unique
+  checkedInAt  DateTime?
   createdAt DateTime           @default(now())
   updatedAt DateTime           @updatedAt
 
@@ -356,4 +362,41 @@ model Document {
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([eventId, userId])
+}
+
+// A form written by the admin (registration details, feedback, survey...).
+// fields = a list of questions: [{ id, labelEn, labelFr, type, required, options }]
+// (type: TEXT, LONG_TEXT, CHOICE or RATING). The questions are locked once
+// someone answered, so the answers always match them.
+// eventId set = only the people registered to that event can answer.
+model Form {
+  id            Int      @id @default(autoincrement())
+  titleEn       String   @default("")
+  titleFr       String   @default("")
+  descriptionEn String   @default("")
+  descriptionFr String   @default("")
+  fields        Json     @default("[]")
+  isOpen        Boolean  @default(false)
+  eventId       Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  event     Event?         @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  responses FormResponse[]
+}
+
+// The answers of one member to one form: { "q1": "text", "q2": 4, ... }.
+// One answer per member; sending again replaces it while the form is open.
+model FormResponse {
+  id        Int      @id @default(autoincrement())
+  formId    Int
+  userId    Int
+  answers   Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  form Form @relation(fields: [formId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([formId, userId])
 }
