@@ -1,5 +1,3 @@
-// Our members: members who chose to appear, in their profile (GET /api/members).
-// Privacy: first name + initial of the last name only, never the email.
 import { Link } from "react-router";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";

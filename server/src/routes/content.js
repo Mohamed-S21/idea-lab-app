@@ -1,5 +1,3 @@
-// GET /api/content -> the texts and pictures changed by the admin (public).
-// Only the non-empty values are sent; React uses its default for the rest.
 import { Router } from "express";
 import { prisma } from "../db/prisma.js";
 import { publicImageUrl } from "../services/storage.js";

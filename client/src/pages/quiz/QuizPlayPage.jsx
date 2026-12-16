@@ -1,6 +1,3 @@
-// Play a live quiz on the phone. The page asks the server for the state every
-// 2 seconds. The server decides everything: which question, the time left,
-// the points. The right answer only arrives once the question is closed.
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../../api/client.js";
@@ -46,7 +43,6 @@ export function QuizPlayPage() {
   if (!data) return <p className="container page">{t("common.loading")}</p>;
 
   const { quiz, question, myAnswer } = data;
-  // Open on the server, but our countdown says 0: we wait for the next refresh.
   const canAnswer = question?.isOpen && !myAnswer && secondsLeft > 0;
 
   return (

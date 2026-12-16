@@ -1,5 +1,3 @@
-// Admin, on the event page: check people in by email or member code,
-// see who is present, and undo a mistake.
 import { useState } from "react";
 import { api } from "../../api/client.js";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";

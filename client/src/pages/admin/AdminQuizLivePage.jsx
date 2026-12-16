@@ -1,4 +1,3 @@
-// Admin: run the quiz live (to show on the projector). Refreshed every 2 seconds.
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../../api/client.js";

@@ -1,5 +1,3 @@
-// GET /api/dashboard -> everything the member home page needs, in one request.
-// Only the logged-in member's own data (userId from the session).
 import { Router } from "express";
 import { prisma } from "../db/prisma.js";
 import { sortEvents, toEventResponse } from "../utils/events.js";
@@ -13,7 +11,6 @@ dashboardRouter.get("/", async (req, res) => {
       where: { userId: req.user.id, status: { in: ["REGISTERED", "WAITLISTED"] } },
       include: { event: true },
     }),
-    // My applications for club roles (optional, maybe none).
     prisma.application.findMany({
       where: { userId: req.user.id },
       orderBy: { createdAt: "desc" },
@@ -22,7 +19,6 @@ dashboardRouter.get("/", async (req, res) => {
     prisma.position.count({ where: { isOpen: true } }),
   ]);
 
-  // Hide drafts (an admin may have moved an event back to draft).
   const visible = registrations.filter((r) => r.event.status !== "DRAFT");
   const statusByEvent = new Map(visible.map((r) => [r.event.id, r.status]));
   const events = sortEvents(visible.map((r) => r.event));
@@ -32,12 +28,10 @@ dashboardRouter.get("/", async (req, res) => {
     toEventResponse(event, counts.get(event.id), statusByEvent.get(event.id)),
   );
 
-  // The next event = the first upcoming one where I have a seat (not cancelled).
   const nextEvent =
     myEvents.find((e) => e.myStatus === "REGISTERED" && e.status === "PUBLISHED" && !e.isPast) ??
     null;
 
-  // For the next event: my checklist progress and my team.
   if (nextEvent) {
     const [total, done, team] = await Promise.all([
       prisma.checklistItem.count({ where: { eventId: nextEvent.id } }),

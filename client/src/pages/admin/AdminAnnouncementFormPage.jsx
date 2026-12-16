@@ -1,4 +1,3 @@
-// Admin: write (/admin/announcements/new) or edit (/admin/announcements/:id) an announcement.
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api } from "../../api/client.js";

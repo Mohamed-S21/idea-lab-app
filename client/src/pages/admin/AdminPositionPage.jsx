@@ -1,5 +1,3 @@
-// Admin: create (/admin/positions/new) or edit (/admin/positions/:id) a club role,
-// and decide on its applications. Accepting gives the role to the member.
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api } from "../../api/client.js";
@@ -95,7 +93,6 @@ export function AdminPositionPage() {
     load()
       .catch(setError)
       .finally(() => setLoading(false));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   function handleChange(event) {

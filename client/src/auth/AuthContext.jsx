@@ -1,6 +1,3 @@
-// Knows who is logged in, for the whole app.
-// The real proof of identity is the httpOnly session cookie: React cannot read it,
-// so at startup we simply ask the server "who am I?" (GET /api/auth/me).
 import { createContext, useContext, useEffect, useState } from "react";
 import { api } from "../api/client.js";
 

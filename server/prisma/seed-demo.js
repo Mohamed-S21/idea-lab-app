@@ -1,9 +1,3 @@
-// DEMO DATA for presentations: fictional members with a profile and registrations.
-//   npm run db:seed:demo   -> creates them (needs DEMO_PASSWORD in .env)
-//   npm run db:demo:clear  -> deletes them and everything they created
-// Every demo account has isDemo = true and an email ending with @demo.idealab.test,
-// so demo data can never be mixed up with real members.
-// The people are fictional: real members appear on the site only if they choose to.
 import bcrypt from "bcryptjs";
 import { prisma } from "../src/db/prisma.js";
 
@@ -13,7 +7,6 @@ if (!password || password.length < 8) {
   process.exit(1);
 }
 
-// shown = appears on the public Team page. applies = applies for the open roles.
 const DEMO_MEMBERS = [
   { firstName: "Awa", program: "MECHANICAL_ENGINEERING", semester: "S4", interest: "TECH", shown: true, applies: true },
   { firstName: "Ibrahima", program: "COMPUTER_SCIENCE", semester: "S6", interest: "TECH", shown: true, applies: false },
@@ -38,7 +31,6 @@ const passwordHash = await bcrypt.hash(password, 12);
 const events = await prisma.event.findMany({ where: { status: "PUBLISHED" }, orderBy: { id: "asc" } });
 const firstMeetup = events.find((event) => event.startsAt && event.startsAt < new Date());
 const planned = events.filter((event) => event.startsAt === null);
-// Demo applications only go to roles the admin has OPENED (nothing is opened here).
 const openPositions = await prisma.position.findMany({ where: { isOpen: true } });
 
 let index = 0;
@@ -46,7 +38,7 @@ for (const person of DEMO_MEMBERS) {
   index++;
   const email = `demo-${person.firstName.toLowerCase()}@demo.idealab.test`;
   const exists = await prisma.user.findUnique({ where: { email } });
-  if (exists) continue; // already created by an earlier run
+  if (exists) continue;
 
   const user = await prisma.user.create({
     data: {
@@ -70,7 +62,6 @@ for (const person of DEMO_MEMBERS) {
     }
   }
 
-  // Most demo members attended the first meetup and joined one or two planned activities.
   const toJoin = [];
   if (firstMeetup && index <= 8) toJoin.push(firstMeetup);
   if (planned.length > 0) toJoin.push(planned[index % planned.length]);

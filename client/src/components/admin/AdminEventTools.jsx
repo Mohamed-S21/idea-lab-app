@@ -1,4 +1,3 @@
-// Admin, under the event form: check-in, the checklist (with progress), the teams and the documents.
 import { useState } from "react";
 import { api } from "../../api/client.js";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";

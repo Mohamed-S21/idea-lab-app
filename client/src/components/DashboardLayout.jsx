@@ -1,6 +1,3 @@
-// The frame of every logged-in page: a panel on the left with all the sections
-// (my space, and administration for admins), and the page on the right.
-// On a phone the panel is closed behind a "Sections" button.
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -50,8 +47,6 @@ export function DashboardLayout() {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
 
-  // Leave the page first: if we stayed on a protected page (like /admin),
-  // its guard would send us to /login as soon as the user becomes null.
   async function handleLogout() {
     close();
     navigate("/");

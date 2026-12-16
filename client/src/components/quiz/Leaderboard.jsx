@@ -1,4 +1,3 @@
-// The top 10 of a quiz (points of the closed questions only).
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 
 export function Leaderboard({ rows, highlightUserId }) {

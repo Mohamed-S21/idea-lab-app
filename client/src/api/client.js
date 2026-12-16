@@ -1,9 +1,3 @@
-// One function to call the API. Every page uses it, so the rules live in one place:
-// - always the same "/api" prefix (Vite or Vercel forwards it to Express)
-// - always send the session cookie
-// - always turn an error answer into an ApiError with the server's code
-// - a file is sent with "formData" (the browser sets the multipart header itself)
-
 export class ApiError extends Error {
   constructor(status, code, message, details) {
     super(message);
@@ -23,7 +17,6 @@ export async function api(path, { method = "GET", body, formData } = {}) {
       body: formData ?? (body === undefined ? undefined : JSON.stringify(body)),
     });
   } catch {
-    // No answer at all: the network is down or the server is off.
     throw new ApiError(0, "NETWORK_ERROR", "Cannot reach the server.");
   }
 

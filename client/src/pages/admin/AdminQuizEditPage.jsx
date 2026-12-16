@@ -1,4 +1,3 @@
-// Admin: write a quiz (only while it is a draft).
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api } from "../../api/client.js";
@@ -25,7 +24,6 @@ export function AdminQuizEditPage() {
     api(`/admin/quizzes/${id}`)
       .then(({ quiz }) => {
         setForm({ titleEn: quiz.titleEn, titleFr: quiz.titleFr, eventId: quiz.eventId ?? "" });
-        // Always 4 option boxes in the editor; empty ones are ignored by the server.
         setQuestions(quiz.questions.map((q) => ({ ...q, options: [...q.options, "", "", ""].slice(0, 4) })));
       })
       .catch(setError);
@@ -45,7 +43,6 @@ export function AdminQuizEditPage() {
   async function handleSubmit(event) {
     event.preventDefault();
     setError(null);
-    // Empty boxes are removed, so the index of the right answer must follow.
     const cleaned = questions.map((question) => {
       const filled = question.options.map((text, index) => ({ text: text.trim(), index })).filter((o) => o.text);
       return {

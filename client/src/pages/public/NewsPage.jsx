@@ -1,4 +1,3 @@
-// The club news. Visitors see the public announcements; members see all of them.
 import { Link } from "react-router";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
@@ -9,7 +8,6 @@ import { ErrorMessage } from "../../components/ErrorMessage.jsx";
 export function NewsPage() {
   const { user } = useAuth();
   const { t } = useLanguage();
-  // The list depends on who is logged in, so we load it again after a login or logout.
   const { data, error, loading } = useApi(`/announcements?for=${user?.id ?? "visitor"}`);
   const announcements = data?.announcements ?? [];
 

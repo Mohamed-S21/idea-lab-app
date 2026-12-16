@@ -1,6 +1,3 @@
-// English texts of the interface. Keys are grouped by page or feature.
-// The French file (fr.js) has exactly the same keys.
-// Most public texts come from my midterm website.
 export const en = {
   common: {
     appName: "DAUST IDEA LAB",
@@ -717,7 +714,6 @@ export const en = {
     text: "This page does not exist.",
     back: "Back to the home page",
   },
-  // Translations of the error codes sent by the server.
   errors: {
     NETWORK_ERROR: "Cannot reach the server. Check your connection.",
     SERVER_ERROR: "Something went wrong. Please try again.",
@@ -773,7 +769,6 @@ export const en = {
     OWN_IDEA: "You cannot vote for your own idea.",
     TOO_MANY_IDEAS: "5 ideas a day at most. Come back tomorrow!",
   },
-  // Translations of the field error codes (details of a VALIDATION_ERROR).
   fieldErrors: {
     REQUIRED: "This field is required.",
     INVALID: "This value is not valid.",

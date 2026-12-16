@@ -1,8 +1,6 @@
-// Forms: checking the questions written by the admin and the answers of members.
 import { AppError } from "./AppError.js";
 import { createValidator } from "./validation.js";
 
-// TEXT = one line, LONG_TEXT = a paragraph, CHOICE = one option, RATING = 1 to 5.
 export const FIELD_TYPES = ["TEXT", "LONG_TEXT", "CHOICE", "RATING"];
 const MAX_FIELDS = 30;
 const MAX_LENGTH = { TEXT: 500, LONG_TEXT: 5000 };
@@ -11,7 +9,6 @@ function cleanText(value, max) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-// Reads the title, description, open/closed and the optional event of a form.
 export function readFormInput(body) {
   const check = createValidator(body);
   const data = {
@@ -27,8 +24,6 @@ export function readFormInput(body) {
   return data;
 }
 
-// Reads the list of questions. Each one gets a simple id: q1, q2, q3...
-// Errors are returned per question: { "fields.2": "OPTIONS_REQUIRED" }.
 export function readFields(input) {
   if (!Array.isArray(input) || input.length === 0) {
     throw new AppError(400, "VALIDATION_ERROR", "Some fields are invalid.", { fields: "REQUIRED" });
@@ -63,8 +58,6 @@ export function readFields(input) {
   return fields;
 }
 
-// Checks the answers against the questions. Unknown keys are ignored.
-// Returns { q1: "...", q2: 4, ... } with only the answered questions.
 export function readAnswers(fields, answers) {
   const input = answers && typeof answers === "object" && !Array.isArray(answers) ? answers : {};
   const errors = {};

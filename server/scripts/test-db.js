@@ -1,6 +1,3 @@
-// Checks the database connection: npm run db:test
-// The connection uses TLS and checks the server certificate with the Supabase CA
-// (see src/db/prisma.js). With a wrong or missing certificate, this script fails.
 import { prisma } from "../src/db/prisma.js";
 
 try {

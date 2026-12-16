@@ -1,4 +1,3 @@
-// One question of a form, shown with the right input for its type.
 import { useId } from "react";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { FormField } from "../FormField.jsx";
@@ -11,7 +10,6 @@ export function FormQuestion({ field, value, onChange, error }) {
   if (field.type === "TEXT") return <FormField label={label} name={field.id} value={value ?? ""} onChange={(e) => onChange(e.target.value)} error={error} />;
   if (field.type === "LONG_TEXT") return <FormField as="textarea" label={label} name={field.id} value={value ?? ""} onChange={(e) => onChange(e.target.value)} error={error} />;
 
-  // CHOICE and RATING: radio buttons grouped under the question.
   const options = field.type === "RATING" ? [1, 2, 3, 4, 5] : field.options;
   return (
     <fieldset aria-describedby={error ? `${id}-error` : undefined}>

@@ -1,4 +1,3 @@
-// All the pages of the app and who may see them.
 import { Navigate, Route, Routes } from "react-router";
 import { Layout } from "./components/Layout.jsx";
 import { DashboardLayout } from "./components/DashboardLayout.jsx";
@@ -48,7 +47,6 @@ export function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        {/* Public pages */}
         <Route index element={<HomePage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="team" element={<TeamPage />} />
@@ -61,13 +59,10 @@ export function App() {
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
         <Route path="unsubscribe" element={<UnsubscribePage />} />
-        {/* Join: public page (it asks visitors to create an account first). */}
         <Route path="join" element={<JoinPage />} />
         <Route path="apply" element={<Navigate to="/join" replace />} />
 
-        {/* Logged-in members. The dashboard pages share the panel on the left. */}
         <Route element={<RequireAuth />}>
-          {/* Opened by scanning a member's QR code; the page itself checks the admin role. */}
           <Route path="check-in/:token" element={<CheckInPage />} />
           <Route element={<DashboardLayout />}>
             <Route path="dashboard" element={<DashboardPage />} />
@@ -78,7 +73,6 @@ export function App() {
             <Route path="quizzes/:id" element={<QuizPlayPage />} />
             <Route path="ideas" element={<IdeasPage />} />
 
-            {/* Admins only */}
             <Route element={<RequireAdmin />}>
               <Route path="admin" element={<AdminHomePage />} />
               <Route path="admin/events" element={<AdminEventsPage />} />

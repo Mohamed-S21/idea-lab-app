@@ -1,5 +1,3 @@
-// Admin: create or edit a form and its questions.
-// After the first answer, the questions are locked (the server refuses changes).
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api } from "../../api/client.js";
@@ -12,7 +10,6 @@ const TYPES = ["TEXT", "LONG_TEXT", "CHOICE", "RATING"];
 const EMPTY_FORM = { titleEn: "", titleFr: "", descriptionEn: "", descriptionFr: "", isOpen: false, eventId: "" };
 const newQuestion = () => ({ labelEn: "", labelFr: "", type: "TEXT", required: false, optionsText: "" });
 
-// The options of a CHOICE question are typed one per line.
 const toQuestion = (field) => ({ ...field, optionsText: (field.options ?? []).join("\n") });
 const toField = (question) => ({ ...question, options: question.optionsText.split("\n") });
 

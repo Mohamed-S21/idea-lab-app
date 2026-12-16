@@ -1,4 +1,3 @@
-// Do I want the club's group emails? (Password reset emails always arrive.)
 import { useState } from "react";
 import { api } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";

@@ -1,4 +1,3 @@
-// Admin: add pictures to the Gallery, change their captions and order, delete them.
 import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../../api/client.js";
@@ -94,7 +93,7 @@ export function AdminGalleryPage() {
       await api("/admin/gallery", { method: "POST", formData });
       setForm(EMPTY);
       setFile(null);
-      event.target.reset(); // empties the file field
+      event.target.reset();
       await reload();
     } catch (apiError) {
       setFormError(apiError);

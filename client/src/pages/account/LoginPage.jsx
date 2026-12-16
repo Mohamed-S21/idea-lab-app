@@ -1,4 +1,3 @@
-// Login form. After success, goes back to the page asked before (?next=...).
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "../../auth/AuthContext.jsx";
@@ -18,7 +17,6 @@ export function LoginPage() {
   const [error, setError] = useState(null);
   const [sending, setSending] = useState(false);
 
-  // Already logged in: nothing to do here.
   if (user) return <Navigate to={next} replace />;
 
   function handleChange(event) {

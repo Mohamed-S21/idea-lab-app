@@ -1,4 +1,3 @@
-// The forms I can answer (open forms, and the ones of events I am registered to).
 import { Link } from "react-router";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";

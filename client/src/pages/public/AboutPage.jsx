@@ -1,5 +1,3 @@
-// About the club, like my midterm page: mission, values, club roles (from the database), contact,
-// official registration on MyDAUST.
 import { Link } from "react-router";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { CONTACT_EMAIL, MYDAUST_URL } from "../../constants.js";
@@ -41,7 +39,6 @@ export function AboutPage() {
         <p>
           {t("about.rolesIntro")} <Link to="/join">{t("about.joinForm")}</Link>.
         </p>
-        {/* The roles come from the database: the admin edits them and opens applications. */}
         <div className="card-grid">
           {(positions.data?.positions ?? []).map((position) => (
             <PositionCard key={position.id} position={position} />

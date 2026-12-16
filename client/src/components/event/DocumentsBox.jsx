@@ -1,5 +1,3 @@
-// My documents for an event (and my teammates'): upload before the deadline,
-// download (short signed link), delete mine while uploads are open.
 import { useState } from "react";
 import { api } from "../../api/client.js";
 import { useAuth } from "../../auth/AuthContext.jsx";

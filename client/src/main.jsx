@@ -1,6 +1,3 @@
-// Starts React. The providers wrap the app so every page can read
-// the language (LanguageProvider), the logged-in user (AuthProvider)
-// and the texts and pictures changed by the admin (SiteContentProvider).
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";

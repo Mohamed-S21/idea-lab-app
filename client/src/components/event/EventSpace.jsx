@@ -1,5 +1,3 @@
-// The member tools under an event: check-in code, checklist, team, documents.
-// Shown only to people registered (or on the waiting list for the checklist).
 import { ChecklistBox } from "./ChecklistBox.jsx";
 import { TeamBox } from "./TeamBox.jsx";
 import { DocumentsBox } from "./DocumentsBox.jsx";

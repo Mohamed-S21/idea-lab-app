@@ -1,6 +1,3 @@
-// GET /api/members -> the members shown on the public Team page.
-// Privacy: only active members who chose to appear (showOnSite). We send the first
-// name and the initial of the last name, the major and the interest. Never the email.
 import { Router } from "express";
 import { prisma } from "../db/prisma.js";
 

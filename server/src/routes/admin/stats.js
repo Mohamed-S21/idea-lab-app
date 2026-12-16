@@ -1,5 +1,3 @@
-// GET /api/admin/stats -> attendance of each event: registered, present, rate.
-// Protected by requireRole("ADMIN") in routes/index.js.
 import { Router } from "express";
 import { prisma } from "../../db/prisma.js";
 import { sortEvents } from "../../utils/events.js";
@@ -9,7 +7,6 @@ export const adminStatsRouter = Router();
 adminStatsRouter.get("/", async (req, res) => {
   const events = sortEvents(await prisma.event.findMany({ where: { status: { not: "DRAFT" } } }));
   const ids = events.map((event) => event.id);
-  // Two counts per event, done by the database (groupBy) instead of loading every row.
   const [byStatus, present, quizPlayers] = await Promise.all([
     prisma.registration.groupBy({ by: ["eventId", "status"], where: { eventId: { in: ids } }, _count: { _all: true } }),
     prisma.registration.groupBy({ by: ["eventId"], where: { eventId: { in: ids }, checkedInAt: { not: null } }, _count: { _all: true } }),
@@ -30,7 +27,6 @@ adminStatsRouter.get("/", async (req, res) => {
       waitlisted: count(event.id, "WAITLISTED"),
       cancelled: count(event.id, "CANCELLED"),
       checkedIn,
-      // Present / registered, in %. null when nobody is registered (no division by 0).
       attendanceRate: registered > 0 ? Math.round((checkedIn / registered) * 100) : null,
     };
   });

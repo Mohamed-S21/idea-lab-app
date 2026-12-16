@@ -1,6 +1,3 @@
-// One club role: title, description, holder (or vacant).
-// With canApply, an OPEN role also shows the application form (or my status).
-// The server refuses applications for a closed role anyway.
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { api } from "../api/client.js";

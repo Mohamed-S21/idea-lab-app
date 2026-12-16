@@ -1,8 +1,3 @@
-// A labelled field (input, textarea or select) with its hint and its error message.
-// The error is linked with aria-describedby, so screen readers read it.
-//   <FormField label="Email" name="email" type="email" ... />
-//   <FormField as="textarea" label="Motivation" name="motivation" ... />
-//   <FormField as="select" label="Year" name="year" ...><option>...</option></FormField>
 import { useId } from "react";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 

@@ -1,4 +1,3 @@
-// The table of contents of the API: every URL prefix and its router.
 import { Router } from "express";
 import { prisma } from "../db/prisma.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
@@ -33,17 +32,14 @@ import { adminStatsRouter } from "./admin/stats.js";
 
 export const apiRouter = Router();
 
-// GET /api/health -> used by Render to know the server is alive (also checks the database).
 apiRouter.get("/health", async (req, res) => {
   await prisma.$queryRaw`SELECT 1`;
   res.json({ ok: true });
 });
 
-// Public (some routes inside need a login, see each router).
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/auth", passwordRouter);
 apiRouter.use("/events", eventsRouter);
-// Checklist, team and documents of an event (each route checks the login).
 apiRouter.use("/events", eventSpaceRouter);
 apiRouter.use("/events", eventDocumentsRouter);
 apiRouter.use("/documents", documentsRouter);
@@ -53,13 +49,11 @@ apiRouter.use("/announcements", announcementsRouter);
 apiRouter.use("/gallery", galleryRouter);
 apiRouter.use("/content", contentRouter);
 
-// Logged-in members only.
 apiRouter.use("/dashboard", requireAuth, dashboardRouter);
 apiRouter.use("/forms", requireAuth, formsRouter);
 apiRouter.use("/quizzes", requireAuth, quizzesRouter);
 apiRouter.use("/ideas", requireAuth, ideasRouter);
 
-// Everything under /api/admin needs an admin.
 const adminRouter = Router();
 adminRouter.use(requireRole("ADMIN"));
 adminRouter.use("/overview", adminOverviewRouter);

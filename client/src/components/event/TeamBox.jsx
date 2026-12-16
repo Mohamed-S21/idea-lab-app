@@ -1,5 +1,3 @@
-// My team for an event: create one, join one with its code, or leave.
-// The server checks every rule (registered, one team per event, team size).
 import { useState } from "react";
 import { api } from "../../api/client.js";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";

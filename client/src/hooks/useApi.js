@@ -1,6 +1,3 @@
-// Loads data from the API when a page opens.
-//   const { data, error, loading, reload } = useApi("/events");
-// "reload" fetches again (for example after a registration).
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../api/client.js";
 

@@ -1,5 +1,3 @@
-// Admin: checklist, teams and documents of one event.
-// Protected by requireRole("ADMIN") in routes/index.js.
 import { Router } from "express";
 import { prisma } from "../../db/prisma.js";
 import { notFound } from "../../utils/AppError.js";
@@ -27,7 +25,6 @@ function readItemInput(body) {
   return data;
 }
 
-// GET /api/admin/events/:id/checklist -> items with how many members ticked each one
 adminEventToolsRouter.get("/:id/checklist", async (req, res) => {
   const eventId = parseId(req.params.id);
   await requireEvent(eventId);
@@ -45,7 +42,6 @@ adminEventToolsRouter.get("/:id/checklist", async (req, res) => {
   });
 });
 
-// POST /api/admin/events/:id/checklist
 adminEventToolsRouter.post("/:id/checklist", async (req, res) => {
   const eventId = parseId(req.params.id);
   await requireEvent(eventId);
@@ -53,7 +49,6 @@ adminEventToolsRouter.post("/:id/checklist", async (req, res) => {
   res.status(201).json({ item });
 });
 
-// PUT /api/admin/events/:id/checklist/:itemId
 adminEventToolsRouter.put("/:id/checklist/:itemId", async (req, res) => {
   const eventId = parseId(req.params.id);
   const itemId = parseId(req.params.itemId);
@@ -63,7 +58,6 @@ adminEventToolsRouter.put("/:id/checklist/:itemId", async (req, res) => {
   res.json({ item: await prisma.checklistItem.update({ where: { id: itemId }, data }) });
 });
 
-// DELETE /api/admin/events/:id/checklist/:itemId
 adminEventToolsRouter.delete("/:id/checklist/:itemId", async (req, res) => {
   const eventId = parseId(req.params.id);
   const itemId = parseId(req.params.itemId);
@@ -72,7 +66,6 @@ adminEventToolsRouter.delete("/:id/checklist/:itemId", async (req, res) => {
   res.json({ ok: true });
 });
 
-// GET /api/admin/events/:id/teams -> every team with its members
 adminEventToolsRouter.get("/:id/teams", async (req, res) => {
   const eventId = parseId(req.params.id);
   await requireEvent(eventId);
@@ -91,7 +84,6 @@ adminEventToolsRouter.get("/:id/teams", async (req, res) => {
   });
 });
 
-// GET /api/admin/events/:id/documents -> every document of the event
 adminEventToolsRouter.get("/:id/documents", async (req, res) => {
   const eventId = parseId(req.params.id);
   await requireEvent(eventId);

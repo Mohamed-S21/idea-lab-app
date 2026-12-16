@@ -1,5 +1,3 @@
-// Admin: send a group email. Steps: write -> preview (who and how many) -> confirm.
-// Shows the emails left today and the log of the last sendings.
 import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../../api/client.js";
@@ -79,7 +77,6 @@ export function AdminEmailsPage() {
   const [result, setResult] = useState("");
   const [sending, setSending] = useState(false);
 
-  // Any change hides the preview: what the admin confirms is always what is sent.
   function change(values) {
     setForm({ ...form, ...values });
     setPreview(null);
@@ -90,7 +87,6 @@ export function AdminEmailsPage() {
     change({ [event.target.name]: event.target.value });
   }
 
-  // Fills the subject and the message from an announcement (both languages).
   function fillFromAnnouncement(event) {
     const announcement = newsData?.announcements.find((item) => String(item.id) === event.target.value);
     if (!announcement) return;

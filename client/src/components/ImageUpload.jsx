@@ -1,6 +1,3 @@
-// Shows a picture with "Change" and "Remove" buttons (admin).
-// The file goes to uploadPath (POST) in a form field named "file"; the server
-// checks its real type and size. We also check the size here, to answer at once.
 import { useId, useState } from "react";
 import { api } from "../api/client.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
@@ -29,7 +26,7 @@ export function ImageUpload({ label, imageUrl, uploadPath, deletePath, onDone, a
 
   function handleFile(event) {
     const file = event.target.files[0];
-    event.target.value = ""; // lets the admin choose the same file again
+    event.target.value = "";
     if (!file) return;
     if (file.size > MAX_MB * 1024 * 1024) {
       setError({ code: "FILE_TOO_LARGE", message: "" });

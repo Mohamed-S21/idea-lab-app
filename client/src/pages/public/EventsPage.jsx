@@ -1,5 +1,3 @@
-// Events, like the midterm page: filter buttons by type and a counter.
-// The difference: the events now come from the database (GET /api/events).
 import { useState } from "react";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";
@@ -12,7 +10,6 @@ export function EventsPage() {
   const [filter, setFilter] = useState("ALL");
 
   const events = data?.events ?? [];
-  // One button per type that really exists in the list.
   const types = [...new Set(events.map((event) => event.type))];
   const shown = filter === "ALL" ? events : events.filter((event) => event.type === filter);
   const upcoming = shown.filter((event) => !event.isPast);
@@ -28,7 +25,6 @@ export function EventsPage() {
 
       {events.length > 0 && (
         <>
-          {/* aria-pressed tells screen readers which filter is active. */}
           <div className="button-row" role="group" aria-label={t("events.filters")}>
             {["ALL", ...types].map((type) => (
               <button
@@ -42,7 +38,6 @@ export function EventsPage() {
               </button>
             ))}
           </div>
-          {/* aria-live: the new count is read aloud when a filter changes. */}
           <p aria-live="polite">
             {shown.length === 1 ? t("events.countOne") : t("events.count", { n: shown.length })}
           </p>

@@ -1,4 +1,3 @@
-// Admin: the club roles. One click opens or closes applications for a role.
 import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../../api/client.js";
@@ -68,7 +67,6 @@ export function AdminPositionsPage() {
                     )}
                   </td>
                   <td>
-                    {/* A real switch for screen readers: role="switch" + aria-checked. */}
                     <button
                       type="button"
                       role="switch"

@@ -1,4 +1,3 @@
-// Quizzes: checking the admin's questions, scoring, and the JSON for players.
 import { AppError } from "./AppError.js";
 import { createValidator } from "./validation.js";
 
@@ -16,8 +15,6 @@ export function readQuizInput(body) {
   return data;
 }
 
-// Each question: a text (EN and/or FR), 2 to 4 options, the index of the
-// right option, and a time limit (5 to 120 seconds). Errors per question.
 export function readQuestions(input) {
   if (!Array.isArray(input) || input.length === 0 || input.length > MAX_QUESTIONS) {
     throw new AppError(400, "VALIDATION_ERROR", "Some fields are invalid.", { questions: "REQUIRED" });
@@ -50,13 +47,10 @@ export function readQuestions(input) {
   return questions;
 }
 
-// Open = started and its time is not over (server clock, never the phone's).
 export function isQuestionOpen(question, now = new Date()) {
   return Boolean(question?.openedAt && question?.closesAt && now < question.closesAt);
 }
 
-// A right answer gives 500 points, plus up to 500 more for speed.
-// A wrong answer gives 0. The time comes from the server, not the browser.
 export function pointsFor(question, isCorrect, answeredAt) {
   if (!isCorrect) return 0;
   const total = question.closesAt - question.openedAt;
@@ -64,7 +58,6 @@ export function pointsFor(question, isCorrect, answeredAt) {
   return 500 + Math.round((500 * left) / total);
 }
 
-// The question for players. correctIndex only once the question is closed.
 export function toPlayerQuestion(question, number, total, now = new Date()) {
   const open = isQuestionOpen(question, now);
   return {

@@ -1,5 +1,3 @@
-// The page opened from the reset email: /reset-password?token=...
-// The member chooses a new password; all their sessions are then closed.
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { api } from "../../api/client.js";
@@ -24,7 +22,6 @@ export function ResetPasswordPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    // Typing the password twice catches typos (the server cannot check this).
     if (form.password !== form.confirm) {
       setMismatch(true);
       return;

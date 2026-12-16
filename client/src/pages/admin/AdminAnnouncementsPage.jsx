@@ -1,4 +1,3 @@
-// Admin: the list of announcements (drafts included).
 import { Link } from "react-router";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";

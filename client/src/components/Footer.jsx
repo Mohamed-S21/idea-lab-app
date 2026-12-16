@@ -1,4 +1,3 @@
-// One line, like the footer of my midterm.
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 export function Footer() {

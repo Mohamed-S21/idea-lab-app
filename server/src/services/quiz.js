@@ -1,9 +1,7 @@
-// Live quiz: who may play, the leaderboard, and the state sent to players.
 import { prisma } from "../db/prisma.js";
 import { AppError, notFound } from "../utils/AppError.js";
 import { isQuestionOpen, toPlayerQuestion } from "../utils/quizzes.js";
 
-// Players: logged-in members, or only the people registered to the quiz's event.
 export async function canPlay(userId, quiz) {
   if (quiz.status === "DRAFT") return false;
   if (quiz.eventId === null) return true;
@@ -20,8 +18,6 @@ export async function findPlayableQuiz(userId, id) {
   return quiz;
 }
 
-// Points of CLOSED questions only: during a question, the scores must not
-// reveal who answered right.
 export async function leaderboard(quizId, now = new Date(), limit = 10) {
   const groups = await prisma.quizAnswer.groupBy({
     by: ["userId"],
@@ -51,7 +47,6 @@ async function myScore(quizId, userId, now) {
   return result._sum.points ?? 0;
 }
 
-// Everything the play page needs, asked every 2 seconds.
 export async function playerState(quiz, userId) {
   const now = new Date();
   const total = await prisma.quizQuestion.count({ where: { quizId: quiz.id } });
@@ -63,7 +58,6 @@ export async function playerState(quiz, userId) {
     question = toPlayerQuestion(current, before + 1, total, now);
     const answer = await prisma.quizAnswer.findUnique({ where: { questionId_userId: { questionId: current.id, userId } } });
     if (answer) {
-      // While the question is open, only my choice: not whether it is right.
       myAnswer = question.isOpen
         ? { choiceIndex: answer.choiceIndex }
         : { choiceIndex: answer.choiceIndex, isCorrect: answer.isCorrect, points: answer.points };
@@ -80,8 +74,6 @@ export async function playerState(quiz, userId) {
   };
 }
 
-// The quiz row is locked during admin actions, so two clicks on "Next"
-// cannot open two questions.
 export async function lockQuiz(tx, id) {
   await tx.$queryRaw`SELECT id FROM "Quiz" WHERE id = ${id} FOR UPDATE`;
   const quiz = await tx.quiz.findUnique({ where: { id } });

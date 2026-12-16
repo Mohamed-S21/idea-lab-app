@@ -1,25 +1,18 @@
-// Helpers about events: reading the admin form, deciding if an event is over,
-// and building the JSON we send to React.
 import { createValidator } from "./validation.js";
 import { publicImageUrl } from "../services/storage.js";
 
 export const EVENT_TYPES = ["WORKSHOP", "PITCH", "NETWORKING", "HACKATHON", "TALK", "MEETUP", "COMPETITION", "OTHER"];
 export const EVENT_STATUSES = ["DRAFT", "PUBLISHED", "CANCELLED"];
 
-// An event is over when its end (or its start) is in the past.
-// An event without a date ("Date to be announced") is never over.
 export function isPastEvent(event, now = new Date()) {
   const lastMoment = event.endsAt ?? event.startsAt;
   return lastMoment !== null && lastMoment < now;
 }
 
-// Members can upload documents for a published event until its deadline.
 export function areUploadsOpen(event, now = new Date()) {
   return event.status === "PUBLISHED" && event.uploadDeadline !== null && now < event.uploadDeadline;
 }
 
-// Order for lists: upcoming events (soonest first), then "date to be announced",
-// then past events (most recent first).
 export function sortEvents(events, now = new Date()) {
   const rank = (event) => (isPastEvent(event, now) ? 2 : event.startsAt ? 0 : 1);
   return [...events].sort((a, b) => {
@@ -31,7 +24,6 @@ export function sortEvents(events, now = new Date()) {
   });
 }
 
-// Reads and checks the admin event form. Returns the data for Prisma.
 export function readEventInput(body) {
   const check = createValidator(body);
   const data = {
@@ -52,7 +44,6 @@ export function readEventInput(body) {
     uploadDeadline: check.date("uploadDeadline"),
   };
 
-  // One title is enough: the site shows the other language when one is empty.
   if (!data.titleEn && !data.titleFr) {
     check.addError("titleEn", "TITLE_REQUIRED");
   }
@@ -64,8 +55,6 @@ export function readEventInput(body) {
   return data;
 }
 
-// The JSON for one event. counts = { registered, waitlisted }.
-// myStatus = the status of the logged-in member (or null).
 export function toEventResponse(event, counts, myStatus = null) {
   const registered = counts?.registered ?? 0;
   return {

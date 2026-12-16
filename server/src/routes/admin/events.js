@@ -1,4 +1,3 @@
-// Admin: create, edit and follow events. Protected by requireRole("ADMIN").
 import { Router } from "express";
 import { prisma } from "../../db/prisma.js";
 import { AppError, notFound } from "../../utils/AppError.js";
@@ -11,21 +10,18 @@ import { deleteImage, replaceImage } from "../../services/storage.js";
 
 export const adminEventsRouter = Router();
 
-// GET /api/admin/events -> all events, drafts included
 adminEventsRouter.get("/", async (req, res) => {
   const events = sortEvents(await prisma.event.findMany());
   const counts = await countRegistrations(events.map((event) => event.id));
   res.json({ events: events.map((event) => toEventResponse(event, counts.get(event.id))) });
 });
 
-// POST /api/admin/events
 adminEventsRouter.post("/", async (req, res) => {
   const data = readEventInput(req.body);
   const event = await prisma.event.create({ data });
   res.status(201).json({ event: toEventResponse(event, { registered: 0, waitlisted: 0 }) });
 });
 
-// GET /api/admin/events/:id -> the event and the list of people
 adminEventsRouter.get("/:id", async (req, res) => {
   const id = parseId(req.params.id);
   const event = await prisma.event.findUnique({
@@ -53,7 +49,6 @@ adminEventsRouter.get("/:id", async (req, res) => {
   });
 });
 
-// PUT /api/admin/events/:id -> update (a bigger capacity fills seats from the waiting list)
 adminEventsRouter.put("/:id", async (req, res) => {
   const id = parseId(req.params.id);
   const data = readEventInput(req.body);
@@ -65,8 +60,6 @@ adminEventsRouter.put("/:id", async (req, res) => {
   res.json({ event: toEventResponse(event, counts.get(id)), promotedCount: promotedUserIds.length });
 });
 
-// DELETE /api/admin/events/:id -> only a draft that nobody joined.
-// A published event is cancelled instead, so members keep the information.
 adminEventsRouter.delete("/:id", async (req, res) => {
   const id = parseId(req.params.id);
   const event = await prisma.event.findUnique({
@@ -82,7 +75,6 @@ adminEventsRouter.delete("/:id", async (req, res) => {
   res.json({ ok: true });
 });
 
-// POST /api/admin/events/:id/image (form field "file") -> the picture of the event
 adminEventsRouter.post("/:id/image", imageUpload, async (req, res) => {
   const id = parseId(req.params.id);
   requireFile(req);
@@ -96,7 +88,6 @@ adminEventsRouter.post("/:id/image", imageUpload, async (req, res) => {
   res.json({ event: toEventResponse(event, counts.get(id)) });
 });
 
-// DELETE /api/admin/events/:id/image
 adminEventsRouter.delete("/:id/image", async (req, res) => {
   const id = parseId(req.params.id);
   const current = await prisma.event.findUnique({ where: { id } });

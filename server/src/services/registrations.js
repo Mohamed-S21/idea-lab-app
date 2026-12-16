@@ -1,9 +1,3 @@
-// Event registrations with a capacity and a waiting list.
-//
-// The danger: two people click "Register" at the same moment for the last seat.
-// Both count 9 people out of 10, and both get a seat: 11 out of 10.
-// The fix: inside a transaction we LOCK the event row (SELECT ... FOR UPDATE).
-// The second request waits until the first one is finished, then counts again.
 import { prisma } from "../db/prisma.js";
 import { AppError, notFound } from "../utils/AppError.js";
 import { isPastEvent } from "../utils/events.js";
@@ -13,9 +7,6 @@ async function lockEvent(tx, eventId) {
   await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${eventId} FOR UPDATE`;
 }
 
-// Moves people from the waiting list to REGISTERED while there are free seats,
-// in the order they joined the list. Returns the promoted user ids
-// (phase 4 will send them an email).
 export async function fillFreeSpots(tx, event) {
   const waiting = await tx.registration.findMany({
     where: { eventId: event.id, status: "WAITLISTED" },
@@ -24,7 +15,7 @@ export async function fillFreeSpots(tx, event) {
   });
   if (waiting.length === 0) return [];
 
-  let freeSeats = waiting.length; // no capacity = everybody gets in
+  let freeSeats = waiting.length;
   if (event.capacity !== null) {
     const taken = await tx.registration.count({
       where: { eventId: event.id, status: "REGISTERED" },
@@ -42,13 +33,11 @@ export async function fillFreeSpots(tx, event) {
   return promoted.map((r) => r.userId);
 }
 
-// Being accepted in the club is NOT required to register.
 export function registerForEvent(userId, eventId) {
   return prisma.$transaction(async (tx) => {
     await lockEvent(tx, eventId);
     const event = await tx.event.findUnique({ where: { id: eventId } });
 
-    // A draft is invisible to members: same answer as "does not exist".
     if (!event || event.status === "DRAFT") throw notFound("Event");
     if (event.status === "CANCELLED") {
       throw new AppError(409, "EVENT_CANCELLED", "This event was cancelled.");
@@ -67,7 +56,6 @@ export function registerForEvent(userId, eventId) {
     const hasSeat = event.capacity === null || taken < event.capacity;
     const status = hasSeat ? "REGISTERED" : "WAITLISTED";
 
-    // Someone who cancelled and comes back goes to the end of the queue (new queuedAt).
     return tx.registration.upsert({
       where: key,
       create: { eventId, userId, status },
@@ -89,16 +77,13 @@ export function cancelRegistration(userId, eventId) {
     }
 
     await tx.registration.update({ where: key, data: { status: "CANCELLED" } });
-    // Without a registration, the member is no longer in a team for this event.
     await leaveTeam(tx, userId, eventId);
 
-    // A seat is free again: give it to the first person on the waiting list.
     const promotedUserIds = event.status === "PUBLISHED" ? await fillFreeSpots(tx, event) : [];
     return { promotedUserIds };
   });
 }
 
-// Admin changed the event (for example a bigger capacity): fill the new seats.
 export function updateEventAndFillSpots(eventId, data) {
   return prisma.$transaction(async (tx) => {
     await lockEvent(tx, eventId);
@@ -108,7 +93,6 @@ export function updateEventAndFillSpots(eventId, data) {
   });
 }
 
-// Number of REGISTERED and WAITLISTED people for each event id.
 export async function countRegistrations(eventIds) {
   const groups = await prisma.registration.groupBy({
     by: ["eventId", "status"],

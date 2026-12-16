@@ -1,4 +1,3 @@
-// Change my password (logged in). The other devices are logged out after the change.
 import { useState } from "react";
 import { api } from "../api/client.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";

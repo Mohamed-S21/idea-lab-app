@@ -1,5 +1,3 @@
-// The club roles of my midterm. All closed at the start:
-// the admin opens a role when the club wants applications for it.
 export const POSITIONS = [
   {
     titleEn: "President",
@@ -8,7 +6,7 @@ export const POSITIONS = [
     descriptionFr: "Dirige le club et sa relance.",
     sortOrder: 1,
     photoUrl: "/images/president.jpg",
-    heldByAdmin: true, // the founder, Mohamed Saly SARR
+    heldByAdmin: true,
   },
   {
     titleEn: "Vice-President",

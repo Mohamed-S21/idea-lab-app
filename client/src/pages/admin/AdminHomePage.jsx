@@ -1,6 +1,3 @@
-// Admin overview: key numbers, quick actions, the next events, what to prepare,
-// and the recent activity (members, registrations, posts, emails, ideas).
-// The sections themselves are in the panel on the left (DashboardLayout).
 import { Link } from "react-router";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";

@@ -1,4 +1,3 @@
-// Shows an API error in the current language, using its code.
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 
 export function ErrorMessage({ error }) {
@@ -7,7 +6,6 @@ export function ErrorMessage({ error }) {
 
   const key = `errors.${error.code}`;
   const translated = t(key);
-  // Unknown code: fall back to the server's English message.
   const text = translated === key ? error.message : translated;
 
   return (

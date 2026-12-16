@@ -1,6 +1,3 @@
-// Creates (or updates) the two Supabase Storage buckets with their rules.
-// Run once per Supabase project: npm run storage:setup
-// The rules are also checked by our API; here they are a second safety net.
 import { BUCKETS, storageClient } from "../src/services/storage.js";
 
 const MB = 1024 * 1024;

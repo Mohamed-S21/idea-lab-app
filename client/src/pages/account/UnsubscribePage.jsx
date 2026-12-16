@@ -1,6 +1,3 @@
-// The page opened from the link at the bottom of a group email: /unsubscribe?u=12&s=...
-// The member clicks a button to confirm. (Mail apps sometimes open links by
-// themselves, so opening the page alone changes nothing.)
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { api } from "../../api/client.js";

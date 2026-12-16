@@ -1,15 +1,10 @@
-/* base.css: colours, fonts and default styles of HTML elements.
-   The colours and the look come from my midterm website. */
-
-/* Colours from the logo. Yellow is only an accent:
-   never yellow text on a white background (too little contrast). */
 :root {
-  --color-primary: #021782; /* logo blue */
-  --color-accent: #fdc021; /* logo yellow */
-  --color-bg: #f5f6fa; /* light page background */
-  --color-text: #1a1a2e; /* body text */
+  --color-primary: #021782;
+  --color-accent: #fdc021;
+  --color-bg: #f5f6fa;
+  --color-text: #1a1a2e;
   --color-white: #ffffff;
-  --color-muted: #4a4d63; /* secondary text, still readable on white */
+  --color-muted: #4a4d63;
   --color-border: #d9dce8;
   --color-error: #b3261e;
   --color-error-bg: #fdecea;
@@ -20,7 +15,6 @@
   --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-/* border-box: padding and border are counted inside the width. */
 *,
 *::before,
 *::after {
@@ -36,7 +30,6 @@ body {
   background-color: var(--color-bg);
 }
 
-/* The page fills the screen and the footer stays at the bottom. */
 #root {
   min-height: 100vh;
   display: flex;
@@ -72,7 +65,6 @@ main a {
   color: var(--color-primary);
 }
 
-/* A visible focus ring, so keyboard users always see where they are. */
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
@@ -82,7 +74,6 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
-/* Respect people who ask their system for less motion. */
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;

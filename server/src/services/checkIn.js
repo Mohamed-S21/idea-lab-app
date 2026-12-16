@@ -1,5 +1,3 @@
-// Check-in on the event day. Each registered member has a QR code with a random
-// token; an admin scans it (or types the member's email or code) to mark them present.
 import QRCode from "qrcode";
 import { randomBytes } from "node:crypto";
 import { prisma } from "../db/prisma.js";
@@ -7,7 +5,6 @@ import { env } from "../config/env.js";
 import { AppError, notFound } from "../utils/AppError.js";
 import { memberCode } from "../utils/users.js";
 
-// 18 random bytes = 24 characters: impossible to guess, and a QR code that stays easy to scan.
 function newCheckInToken() {
   return randomBytes(18).toString("base64url");
 }
@@ -16,7 +13,6 @@ export function checkInUrl(token) {
   return `${env.clientUrl}/check-in/${token}`;
 }
 
-// The member's QR code for an event (the token is created the first time).
 export async function getMemberQr(userId, eventId) {
   const event = await prisma.event.findUnique({ where: { id: eventId } });
   if (!event || event.status === "DRAFT") throw notFound("Event");
@@ -57,7 +53,6 @@ export async function findByToken(token) {
   return registration;
 }
 
-// Finds the registration of a member for an event from an email or a member code (IDL-0012).
 export async function findByMember(eventId, query) {
   const text = String(query ?? "").trim().toLowerCase();
   const code = text.toUpperCase().match(/^(?:IDL-)?0*(\d{1,9})$/);
@@ -74,7 +69,6 @@ export async function findByMember(eventId, query) {
   return registration;
 }
 
-// Marks a registration as present. Only REGISTERED people of a published event.
 export async function checkIn(registration) {
   if (registration.status !== "REGISTERED") {
     throw new AppError(409, "NOT_REGISTERED", "This member has no seat (waiting list or cancelled).");
@@ -82,8 +76,6 @@ export async function checkIn(registration) {
   if (registration.event.status !== "PUBLISHED") {
     throw new AppError(409, "EVENT_CANCELLED", "This event is not open.");
   }
-  // "checkedInAt: null" in the WHERE: two admins scanning the same code at the
-  // same moment cannot both check the member in.
   const marked = await prisma.registration.updateMany({
     where: { id: registration.id, checkedInAt: null },
     data: { checkedInAt: new Date() },

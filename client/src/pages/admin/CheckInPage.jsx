@@ -1,5 +1,3 @@
-// The page opened by scanning a member's QR code: /check-in/:token
-// Only an admin can confirm. Anyone else is told to show the code at the entrance.
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../../api/client.js";

@@ -1,5 +1,3 @@
-// Home page, built like my midterm home page, with live data from the API:
-// the real first meetup, the next activities and the number of accepted members.
 import { Link } from "react-router";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";
@@ -9,7 +7,6 @@ import { useSiteContent } from "../../content/SiteContentContext.jsx";
 
 export function HomePage() {
   const { t } = useLanguage();
-  // text() and image(): what the admin wrote in the CMS, or the default.
   const { text, image } = useSiteContent();
   const events = useApi("/events");
   const members = useApi("/members");
@@ -20,7 +17,6 @@ export function HomePage() {
 
   return (
     <div className="container page">
-      {/* Intro: text on the left, the square logo on the right. */}
       <section className="two-columns intro">
         <div>
           <h1>{t("common.appName")}</h1>
@@ -30,7 +26,6 @@ export function HomePage() {
             <Link to="/join" className="button">
               {t("home.joinClub")}
             </Link>
-            {/* External link: new tab, and rel="noopener" so the other site cannot control ours. */}
             <a
               href={MYDAUST_URL}
               target="_blank"
@@ -54,7 +49,6 @@ export function HomePage() {
       <section className="section">
         <h2>{t("home.howTitle")}</h2>
         <p>{t("home.howIntro")}</p>
-        {/* An ordered list: the steps happen in this order. */}
         <ol className="steps">
           {[1, 2, 3].map((n) => (
             <li key={n} className="card">
@@ -68,7 +62,6 @@ export function HomePage() {
       <section className="section card callout">
         <h2>{text("home.meetupTitle")}</h2>
         <p className="pre-line">{text("home.meetupText")}</p>
-        {/* Real numbers, counted in the database. */}
         {members.data && events.data && (
           <ul className="stat-grid">
             <li>

@@ -1,4 +1,3 @@
-// My QR code for the event day. An organizer scans it at the entrance.
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";
 import { formatTime } from "../../utils/dates.js";

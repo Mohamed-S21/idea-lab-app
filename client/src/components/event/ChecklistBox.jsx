@@ -1,5 +1,3 @@
-// "What to prepare" for an event: the member ticks what is done.
-// Each click is saved at once (PUT /api/events/:id/checklist/:itemId).
 import { useState } from "react";
 import { api } from "../../api/client.js";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";

@@ -1,8 +1,5 @@
-// Helpers about announcements: reading the admin form and building the JSON.
 import { createValidator } from "./validation.js";
 
-// Reads the admin form. "published" is a checkbox: publishedAt keeps the first
-// publication date, and becomes empty again when the admin unpublishes.
 export function readAnnouncementInput(body, current = null) {
   const check = createValidator(body);
   const data = {
@@ -14,7 +11,6 @@ export function readAnnouncementInput(body, current = null) {
   };
   const published = check.boolean("published");
 
-  // One title is enough: the site shows the other language when one is empty.
   if (!data.titleEn && !data.titleFr) check.addError("titleEn", "TITLE_REQUIRED");
   check.done();
 

@@ -1,5 +1,3 @@
-// GET /api/announcements -> published announcements.
-// Visitors see the public ones; logged-in members also see the members-only ones.
 import { Router } from "express";
 import { prisma } from "../db/prisma.js";
 import { toAnnouncementResponse } from "../utils/announcements.js";

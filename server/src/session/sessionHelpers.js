@@ -1,8 +1,3 @@
-// express-session uses callbacks. These small helpers turn them into promises,
-// so the routes can simply "await" them.
-
-// A new session id at login prevents "session fixation":
-// an attacker cannot give you a session id before you log in and reuse it after.
 export function startSession(req, userId) {
   return new Promise((resolve, reject) => {
     req.session.regenerate((error) => {

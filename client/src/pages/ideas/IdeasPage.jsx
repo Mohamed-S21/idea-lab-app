@@ -1,4 +1,3 @@
-// The idea board: share a project idea and vote for the ones you like.
 import { useState } from "react";
 import { api } from "../../api/client.js";
 import { useAuth } from "../../auth/AuthContext.jsx";

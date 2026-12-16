@@ -1,5 +1,3 @@
-// Gallery: the pictures added by the admin. No fake photos: until the first
-// pictures are added, only the campus is shown.
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";
 import { ErrorMessage } from "../../components/ErrorMessage.jsx";
@@ -30,7 +28,6 @@ export function GalleryPage() {
           const caption = pick(photo.captionEn, photo.captionFr);
           return (
             <figure key={photo.id} className="gallery-item">
-              {/* The caption is also the description read by screen readers. */}
               <img src={photo.url} alt={caption} loading="lazy" />
               {caption && <figcaption>{caption}</figcaption>}
             </figure>

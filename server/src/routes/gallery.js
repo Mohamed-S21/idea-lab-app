@@ -1,4 +1,3 @@
-// GET /api/gallery -> the pictures of the Gallery page (public).
 import { Router } from "express";
 import { prisma } from "../db/prisma.js";
 import { publicImageUrl } from "../services/storage.js";

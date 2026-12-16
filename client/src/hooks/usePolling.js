@@ -1,13 +1,9 @@
-// Like useApi, but asks the server again every "intervalMs" (2 s for the live quiz).
-// We use polling instead of WebSockets: simple, works everywhere, enough for a quiz.
-// A new request is not sent while the previous one is still waiting.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api/client.js";
 
 export function usePolling(path, intervalMs = 2000) {
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  // How far the phone's clock is from the server's clock (in ms).
   const [clockOffset, setClockOffset] = useState(0);
   const waiting = useRef(false);
 
@@ -29,14 +25,12 @@ export function usePolling(path, intervalMs = 2000) {
   useEffect(() => {
     refresh();
     const timer = setInterval(refresh, intervalMs);
-    return () => clearInterval(timer); // stop asking when we leave the page
+    return () => clearInterval(timer);
   }, [refresh, intervalMs]);
 
   return { data, error, refresh, clockOffset };
 }
 
-// Seconds left until "closesAt", using the SERVER's time (the phone's clock may be wrong).
-// Re-renders 4 times a second so the countdown moves.
 export function useSecondsLeft(closesAt, clockOffset) {
   const [, setTick] = useState(0);
   useEffect(() => {

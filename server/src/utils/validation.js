@@ -1,8 +1,3 @@
-// Small input checker. We never trust what the browser sends.
-// Usage:
-//   const check = createValidator(req.body);
-//   const email = check.email("email");
-//   check.done(); // throws a 400 VALIDATION_ERROR if a field was wrong
 import { AppError } from "./AppError.js";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -11,8 +6,6 @@ export function createValidator(source) {
   const input = source && typeof source === "object" ? source : {};
   const errors = {};
 
-  // Every rule returns the clean value, or undefined after recording an error code.
-  // The codes (REQUIRED, TOO_SHORT...) are translated by React.
   function string(field, { required = true, min = 0, max = 500 } = {}) {
     const raw = input[field];
     if (raw === undefined || raw === null || raw === "") {
@@ -36,7 +29,6 @@ export function createValidator(source) {
     return value?.toLowerCase();
   }
 
-  // bcrypt only reads the first 72 bytes, so we refuse longer passwords.
   function password(field) {
     const value = input[field];
     if (typeof value !== "string" || value === "") {
@@ -85,7 +77,6 @@ export function createValidator(source) {
     return value;
   }
 
-  // An empty date is allowed when required is false (returns null).
   function date(field, { required = false } = {}) {
     const raw = input[field];
     if (raw === undefined || raw === null || raw === "") {
@@ -113,7 +104,6 @@ export function createValidator(source) {
   return { string, email, password, oneOf, integer, boolean, date, addError, done };
 }
 
-// Reads a numeric id from the URL (/events/12). Anything else is a 404.
 export function parseId(value) {
   const id = Number(value);
   if (!Number.isInteger(id) || id <= 0) {

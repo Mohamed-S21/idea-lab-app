@@ -1,4 +1,3 @@
-// Admin list of all events (drafts included).
 import { Link } from "react-router";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";
@@ -27,7 +26,6 @@ export function AdminEventsPage() {
       {!loading && events.length === 0 && <p>{t("admin.noEvents")}</p>}
 
       {events.length > 0 && (
-        // On a phone the table scrolls sideways instead of breaking the page.
         <div className="table-wrap">
           <table>
             <thead>

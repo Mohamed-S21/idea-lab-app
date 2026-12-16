@@ -1,4 +1,3 @@
-// The live quizzes I can join now.
 import { Link } from "react-router";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";

@@ -1,4 +1,3 @@
-// Admin: add, caption, order and delete the pictures of the Gallery page.
 import { Router } from "express";
 import { prisma } from "../../db/prisma.js";
 import { notFound } from "../../utils/AppError.js";
@@ -9,7 +8,6 @@ import { GALLERY_ORDER, toPhotoResponse } from "../gallery.js";
 
 export const adminGalleryRouter = Router();
 
-// The caption describes the picture: it is also the "alt" text for blind visitors.
 function readPhotoInput(body) {
   const check = createValidator(body);
   const data = {
@@ -21,13 +19,11 @@ function readPhotoInput(body) {
   return data;
 }
 
-// GET /api/admin/gallery
 adminGalleryRouter.get("/", async (req, res) => {
   const photos = await prisma.galleryPhoto.findMany({ orderBy: GALLERY_ORDER });
   res.json({ photos: photos.map(toPhotoResponse) });
 });
 
-// POST /api/admin/gallery (multipart: file, captionEn, captionFr, sortOrder)
 adminGalleryRouter.post("/", imageUpload, async (req, res) => {
   requireFile(req);
   const data = readPhotoInput(req.body);
@@ -41,7 +37,6 @@ adminGalleryRouter.post("/", imageUpload, async (req, res) => {
   }
 });
 
-// PUT /api/admin/gallery/:id -> captions and order
 adminGalleryRouter.put("/:id", async (req, res) => {
   const id = parseId(req.params.id);
   const data = readPhotoInput(req.body);
@@ -51,7 +46,6 @@ adminGalleryRouter.put("/:id", async (req, res) => {
   res.json({ photo: toPhotoResponse(photo) });
 });
 
-// DELETE /api/admin/gallery/:id -> the row, then the file
 adminGalleryRouter.delete("/:id", async (req, res) => {
   const id = parseId(req.params.id);
   const photo = await prisma.galleryPhoto.findUnique({ where: { id } });

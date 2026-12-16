@@ -1,6 +1,3 @@
-/* layout.css: the big blocks of the page (header, footer, containers, grids). */
-
-/* Centres the content and stops lines from getting too long on a big screen. */
 .container {
   width: 100%;
   max-width: 1100px;
@@ -17,7 +14,6 @@
   max-width: 560px;
 }
 
-/* Hidden until a keyboard user presses Tab. */
 .skip-link {
   position: absolute;
   left: -9999px;
@@ -31,8 +27,6 @@
 .skip-link:focus {
   left: 0;
 }
-
-/* ---------- Header (same look as the midterm) ---------- */
 
 .site-header {
   background-color: var(--color-primary);
@@ -53,7 +47,7 @@
 }
 
 .menu-button {
-  display: none; /* only on small screens, see the media query below */
+  display: none;
   background: transparent;
   color: var(--color-white);
   border: 2px solid var(--color-white);
@@ -76,8 +70,6 @@
   padding: 0;
 }
 
-/* The borders are the same blue as the header, so they are invisible
-   until :hover or .active turns the bottom one yellow (midterm style). */
 .nav-links a {
   display: inline-block;
   line-height: 34px;
@@ -105,7 +97,6 @@
   gap: 0.5rem;
 }
 
-/* Small buttons on the blue header (language, log in, log out). */
 .header-button {
   display: inline-block;
   padding: 0.25rem 0.75rem;
@@ -125,8 +116,6 @@
   border-color: var(--color-accent);
 }
 
-/* ---------- Footer ---------- */
-
 .site-footer {
   background-color: var(--color-primary);
   color: var(--color-white);
@@ -137,9 +126,6 @@
   margin: 0;
 }
 
-/* ---------- Grids ---------- */
-
-/* Cards side by side: as many 260px columns as fit (one column on a phone). */
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -149,7 +135,6 @@
   padding: 0;
 }
 
-/* Two columns: text and picture, or form and side box. */
 .two-columns {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -175,14 +160,11 @@
   margin-top: 2.5rem;
 }
 
-/* ---------- Small screens ---------- */
-
 @media (max-width: 1000px) {
   .menu-button {
     display: block;
   }
 
-  /* The menu becomes a full-width column, shown only when "open". */
   .main-nav {
     display: none;
     width: 100%;
@@ -210,8 +192,6 @@
   }
 }
 
-/* ---------- Dashboard: panel on the left, page on the right ---------- */
-
 .header-button-strong {
   color: var(--color-primary);
   background: var(--color-accent);
@@ -226,13 +206,11 @@
 }
 
 .dashboard-panel {
-  background-color: #10163f; /* a darker blue than the header */
+  background-color: #10163f;
   color: var(--color-white);
   padding: 1.25rem 0;
 }
 
-/* The panel stays visible while the page scrolls (on a computer).
-   If it is taller than the screen, it scrolls by itself, so "Log out" is always reachable. */
 .panel-nav {
   position: sticky;
   top: 0;
@@ -278,7 +256,6 @@
   background-color: rgba(255, 255, 255, 0.08);
 }
 
-/* The page we are on: yellow bar and lighter background (like the header). */
 .panel-links a.active {
   background-color: rgba(253, 192, 33, 0.15);
   border-left-color: var(--color-accent);
@@ -308,7 +285,7 @@
 }
 
 .dashboard-content {
-  min-width: 0; /* lets wide tables scroll inside their box instead of the page */
+  min-width: 0;
 }
 
 .panel-links a:focus-visible,

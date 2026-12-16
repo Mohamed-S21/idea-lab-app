@@ -1,7 +1,3 @@
-// Top bar (same look as my midterm): logo, the pages of the site, language button,
-// and ONE account button: "Log in" for visitors, "Dashboard" for members.
-// Everything personal (my space, admin, log out) is in the dashboard's left panel.
-// On a small screen the links are hidden behind a "Menu" button.
 import { useState } from "react";
 import { Link, NavLink } from "react-router";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -30,7 +26,6 @@ export function Header() {
   function toggleLanguage() {
     const next = language === "fr" ? "en" : "fr";
     setLanguage(next);
-    // A logged-in member also keeps the choice on the server (used for emails later).
     if (user) {
       api("/auth/me/language", { method: "PUT", body: { language: next.toUpperCase() } }).catch(
         () => {},

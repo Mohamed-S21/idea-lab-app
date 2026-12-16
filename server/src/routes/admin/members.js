@@ -1,5 +1,3 @@
-// Admin: the list of members, search, deactivate, make admin, CSV export.
-// Protected by requireRole("ADMIN") in routes/index.js.
 import { Router } from "express";
 import { prisma } from "../../db/prisma.js";
 import { AppError, notFound } from "../../utils/AppError.js";
@@ -30,7 +28,6 @@ function toAdminMember(user) {
   };
 }
 
-// The search box matches the name, the email, or the member code (IDL-0012).
 function searchFilter(search) {
   const text = typeof search === "string" ? search.trim().slice(0, 100) : "";
   if (!text) return {};
@@ -44,7 +41,6 @@ function searchFilter(search) {
   return { OR: conditions };
 }
 
-// GET /api/admin/members?search=awa&page=1
 adminMembersRouter.get("/", async (req, res) => {
   const where = searchFilter(req.query.search);
   const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
@@ -55,7 +51,6 @@ adminMembersRouter.get("/", async (req, res) => {
   res.json({ members: members.map(toAdminMember), total, page, pageSize: PAGE_SIZE });
 });
 
-// GET /api/admin/members/export.csv?search=... -> the same list as a CSV file
 adminMembersRouter.get("/export.csv", async (req, res) => {
   const members = await prisma.user.findMany({ where: searchFilter(req.query.search), orderBy: { id: "asc" } });
   const header = ["Member code", "First name", "Last name", "Email", "Role", "Active", "Major", "Semester", "Interest", "Joined"];
@@ -74,7 +69,6 @@ adminMembersRouter.get("/export.csv", async (req, res) => {
   sendCsv(res, "idea-lab-members.csv", header, rows);
 });
 
-// PATCH /api/admin/members/:id { isActive?, role? }
 adminMembersRouter.patch("/:id", async (req, res) => {
   const id = parseId(req.params.id);
   const check = createValidator(req.body);
@@ -85,8 +79,6 @@ adminMembersRouter.patch("/:id", async (req, res) => {
   check.done();
 
   const member = await prisma.$transaction(async (tx) => {
-    // Lock the rows of the active admins until the end of the transaction:
-    // two admins cannot remove each other at the same moment and leave none.
     const activeAdmins = await tx.$queryRaw`
       SELECT id FROM "User" WHERE role = 'ADMIN' AND "isActive" = true FOR UPDATE`;
 
@@ -100,7 +92,6 @@ adminMembersRouter.patch("/:id", async (req, res) => {
     }
 
     const updated = await tx.user.update({ where: { id }, data });
-    // A deactivated member is logged out everywhere at once.
     if (data.isActive === false) await tx.session.deleteMany({ where: { userId: id } });
     return updated;
   });

@@ -1,5 +1,3 @@
-// The member profile: major, semester, area of interest, and the choice to
-// appear on the public Team page. Every field is optional (PUT /api/auth/me/profile).
 import { useState } from "react";
 import { api } from "../api/client.js";
 import { useAuth } from "../auth/AuthContext.jsx";
@@ -72,7 +70,6 @@ export function ProfileForm() {
         ))}
       </FormField>
 
-      {/* fieldset + legend group the radio buttons under one question (like the midterm). */}
       <fieldset>
         <legend>{t("apply.interest")}</legend>
         {[...INTERESTS, ""].map((interest) => (

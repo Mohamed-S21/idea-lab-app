@@ -1,5 +1,3 @@
-// Admin: members list with search, deactivate/reactivate, make or remove admin, CSV export.
-// The server refuses to remove the last active admin (error LAST_ADMIN).
 import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../../api/client.js";
@@ -47,7 +45,6 @@ export function AdminMembersPage() {
       </p>
       <div className="page-head">
         <h1>{t("adminMembers.title")}</h1>
-        {/* A normal link: the browser downloads the file with the session cookie. */}
         <a href={`/api/admin/members/export.csv?${query}`} className="button button-secondary" download>
           {t("adminMembers.exportCsv")}
         </a>

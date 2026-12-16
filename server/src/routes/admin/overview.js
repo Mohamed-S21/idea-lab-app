@@ -1,6 +1,3 @@
-// GET /api/admin/overview -> everything the admin home page shows at a glance:
-// key numbers, the next events, a "to prepare" list and the recent activity.
-// Protected by requireRole("ADMIN") in routes/index.js.
 import { Router } from "express";
 import { prisma } from "../../db/prisma.js";
 import { getEmailQuota } from "../../services/email.js";
@@ -12,7 +9,6 @@ export const adminOverviewRouter = Router();
 const DAY = 24 * 60 * 60 * 1000;
 const name = (user) => `${user.firstName} ${user.lastName}`;
 
-// The next events (published, not over), with what the admin needs to follow them.
 async function upcomingEvents(now) {
   const events = sortEvents(await prisma.event.findMany({ where: { status: "PUBLISHED" } }), now)
     .filter((event) => !isPastEvent(event, now))
@@ -36,8 +32,6 @@ async function upcomingEvents(now) {
   );
 }
 
-// "To prepare": short reminders computed from the data. Each one has a type
-// (translated by React), the values to show, and the admin page to open.
 function toPrepare({ upcoming, pendingApplications, drafts, liveQuizzes, quota, openForms }, now) {
   const items = [];
   if (pendingApplications > 0) items.push({ type: "APPLICATIONS", n: pendingApplications, link: "/admin/positions" });
@@ -79,7 +73,6 @@ adminOverviewRouter.get("/", async (req, res) => {
     prisma.idea.count({ where: { isHidden: false } }),
   ]);
 
-  // Recent activity (newest first, a few lines each).
   const [newMembers, registrations, announcements, emails, recentIdeas] = await Promise.all([
     prisma.user.findMany({ orderBy: { createdAt: "desc" }, take: 5, select: { id: true, firstName: true, lastName: true, createdAt: true, isDemo: true } }),
     prisma.registration.findMany({

@@ -1,5 +1,3 @@
-// The member tools of an event: checklist and team. Every route needs a login
-// (requireAuth); every rule is checked here, never in React.
 import { Router } from "express";
 import { prisma } from "../db/prisma.js";
 import { requireAuth } from "../middleware/auth.js";
@@ -10,7 +8,6 @@ import { createTeam, findMyTeam, joinTeam, leaveTeam, requireTeamEvent, toTeamRe
 
 export const eventSpaceRouter = Router();
 
-// The checklist is for people registered or on the waiting list.
 async function requireParticipant(userId, eventId) {
   const event = await prisma.event.findUnique({ where: { id: eventId } });
   if (!event || event.status === "DRAFT") throw notFound("Event");
@@ -21,7 +18,6 @@ async function requireParticipant(userId, eventId) {
   return event;
 }
 
-// GET /api/events/:id/checklist -> the items and the ones I ticked
 eventSpaceRouter.get("/:id/checklist", requireAuth, async (req, res) => {
   const eventId = parseId(req.params.id);
   await requireParticipant(req.user.id, eventId);
@@ -35,7 +31,6 @@ eventSpaceRouter.get("/:id/checklist", requireAuth, async (req, res) => {
   });
 });
 
-// PUT /api/events/:id/checklist/:itemId { done: true | false }
 eventSpaceRouter.put("/:id/checklist/:itemId", requireAuth, async (req, res) => {
   const eventId = parseId(req.params.id);
   const itemId = parseId(req.params.itemId);
@@ -44,7 +39,6 @@ eventSpaceRouter.put("/:id/checklist/:itemId", requireAuth, async (req, res) => 
   check.done();
 
   await requireParticipant(req.user.id, eventId);
-  // The item must belong to THIS event (no ticking items of other events).
   const item = await prisma.checklistItem.findFirst({ where: { id: itemId, eventId } });
   if (!item) throw notFound("Checklist item");
 
@@ -57,7 +51,6 @@ eventSpaceRouter.put("/:id/checklist/:itemId", requireAuth, async (req, res) => 
   res.json({ id: itemId, done });
 });
 
-// GET /api/events/:id/my-team -> my team (with its code) or null
 eventSpaceRouter.get("/:id/my-team", requireAuth, async (req, res) => {
   const eventId = parseId(req.params.id);
   const event = await prisma.event.findUnique({ where: { id: eventId } });
@@ -66,7 +59,6 @@ eventSpaceRouter.get("/:id/my-team", requireAuth, async (req, res) => {
   res.json({ team: team ? toTeamResponse(team, event.teamMaxSize) : null });
 });
 
-// POST /api/events/:id/teams { name } -> create a team and join it
 eventSpaceRouter.post("/:id/teams", requireAuth, async (req, res) => {
   const eventId = parseId(req.params.id);
   const check = createValidator(req.body);
@@ -78,7 +70,6 @@ eventSpaceRouter.post("/:id/teams", requireAuth, async (req, res) => {
   res.status(201).json({ team: toTeamResponse(await findMyTeam(req.user.id, eventId), event.teamMaxSize) });
 });
 
-// POST /api/events/:id/teams/join { code }
 eventSpaceRouter.post("/:id/teams/join", requireAuth, async (req, res) => {
   const eventId = parseId(req.params.id);
   const check = createValidator(req.body);
@@ -90,7 +81,6 @@ eventSpaceRouter.post("/:id/teams/join", requireAuth, async (req, res) => {
   res.json({ team: toTeamResponse(await findMyTeam(req.user.id, eventId), event.teamMaxSize) });
 });
 
-// DELETE /api/events/:id/my-team -> leave my team
 eventSpaceRouter.delete("/:id/my-team", requireAuth, async (req, res) => {
   const eventId = parseId(req.params.id);
   const left = await prisma.$transaction(async (tx) => {
@@ -101,7 +91,6 @@ eventSpaceRouter.delete("/:id/my-team", requireAuth, async (req, res) => {
   res.json({ team: null });
 });
 
-// GET /api/events/:id/check-in-qr -> my QR code for the event day
 eventSpaceRouter.get("/:id/check-in-qr", requireAuth, async (req, res) => {
   res.json(await getMemberQr(req.user.id, parseId(req.params.id)));
 });

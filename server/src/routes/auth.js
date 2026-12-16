@@ -1,4 +1,3 @@
-// Accounts: register, log in, log out, who am I.
 import { Router } from "express";
 import { prisma } from "../db/prisma.js";
 import { requireAuth } from "../middleware/auth.js";
@@ -18,8 +17,6 @@ function readLanguage(value) {
   return value === "FR" ? "FR" : "EN";
 }
 
-// POST /api/auth/register
-// Never reads a "role" field: every new account is a MEMBER.
 authRouter.post("/register", registerLimiter, async (req, res) => {
   const check = createValidator(req.body);
   const firstName = check.string("firstName", { max: 60 });
@@ -28,8 +25,6 @@ authRouter.post("/register", registerLimiter, async (req, res) => {
   const password = check.password("password");
   check.done();
 
-  // Check first: a failed INSERT would still use up a number of the id sequence,
-  // and the member codes (IDL-0003...) would get gaps.
   const emailTaken = await prisma.user.findUnique({ where: { email }, select: { id: true } });
   if (emailTaken) {
     throw new AppError(409, "EMAIL_TAKEN", "An account already uses this email.", {
@@ -44,7 +39,6 @@ authRouter.post("/register", registerLimiter, async (req, res) => {
       data: { firstName, lastName, email, passwordHash, language: readLanguage(req.body.language) },
     });
   } catch (error) {
-    // Still possible if two people register the same email at the same moment.
     if (error.code === "P2002") {
       throw new AppError(409, "EMAIL_TAKEN", "An account already uses this email.", {
         email: "EMAIL_TAKEN",
@@ -57,7 +51,6 @@ authRouter.post("/register", registerLimiter, async (req, res) => {
   res.status(201).json({ user: toPublicUser(user) });
 });
 
-// POST /api/auth/login
 authRouter.post("/login", loginLimiter, async (req, res) => {
   const check = createValidator(req.body);
   const email = check.email("email");
@@ -67,7 +60,6 @@ authRouter.post("/login", loginLimiter, async (req, res) => {
   const user = await prisma.user.findUnique({ where: { email } });
   const passwordOk = await checkPassword(password, user ? user.passwordHash : DUMMY_HASH);
 
-  // Same message for "unknown email" and "wrong password".
   if (!user || !passwordOk) {
     throw new AppError(401, "INVALID_CREDENTIALS", "Wrong email or password.");
   }
@@ -79,28 +71,22 @@ authRouter.post("/login", loginLimiter, async (req, res) => {
   res.json({ user: toPublicUser(user) });
 });
 
-// POST /api/auth/logout
 authRouter.post("/logout", async (req, res) => {
   await endSession(req);
   res.clearCookie(SESSION_COOKIE_NAME);
   res.json({ ok: true });
 });
 
-// GET /api/auth/me -> the logged-in user, or null for a visitor.
-// Returns 200 in both cases: React calls it at startup to know who is there.
 authRouter.get("/me", (req, res) => {
   res.json({ user: req.user ? toPublicUser(req.user) : null });
 });
 
-// PUT /api/auth/me/profile -> major, semester, area of interest and
-// the choice to appear on the public Team page. All optional.
 authRouter.put("/me/profile", requireAuth, async (req, res) => {
   const data = readProfileInput(req.body);
   const user = await prisma.user.update({ where: { id: req.user.id }, data });
   res.json({ user: toPublicUser(user) });
 });
 
-// PUT /api/auth/me/language -> saves the EN/FR choice of a logged-in user.
 authRouter.put("/me/language", requireAuth, async (req, res) => {
   const check = createValidator(req.body);
   const language = check.oneOf("language", ["EN", "FR"]);
@@ -110,7 +96,6 @@ authRouter.put("/me/language", requireAuth, async (req, res) => {
   res.json({ user: toPublicUser(user) });
 });
 
-// PUT /api/auth/me/email-preferences -> { emailOptOut: true } stops the group emails.
 authRouter.put("/me/email-preferences", requireAuth, async (req, res) => {
   const check = createValidator(req.body);
   const emailOptOut = check.boolean("emailOptOut");
@@ -120,9 +105,6 @@ authRouter.put("/me/email-preferences", requireAuth, async (req, res) => {
   res.json({ user: toPublicUser(user) });
 });
 
-// POST /api/auth/unsubscribe { userId, signature } -> from the link at the bottom
-// of a group email. No login needed: the signature proves the link is ours.
-// A POST (not a simple GET link) because some mail apps open links by themselves.
 authRouter.post("/unsubscribe", async (req, res) => {
   const userId = Number(req.body?.userId);
   if (!Number.isInteger(userId) || userId <= 0 || !isValidUnsubscribeSignature(userId, req.body?.signature)) {

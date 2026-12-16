@@ -1,6 +1,3 @@
-// Real club activities, in English and French.
-// The first meetup took place on 25 November 2026 (as shown on MyDAUST).
-// The others come from the "Planned activities" of my midterm: no date yet.
 export const ACTIVITIES = [
   {
     titleEn: "DAUST IDEA LAB 1st meetup",
@@ -9,8 +6,6 @@ export const ACTIVITIES = [
     descriptionEn: "Our first meetup: we met each other, shared ideas and started to form teams.",
     descriptionFr: "Notre première rencontre : nous avons fait connaissance, partagé des idées et commencé à former des équipes.",
     place: "DAUST campus",
-    // The time is not on MyDAUST: 15:00 (Wednesday afternoon) is a placeholder,
-    // the admin can correct it in the event form.
     startsAt: new Date("2026-11-25T15:00:00Z"),
     status: "PUBLISHED",
   },

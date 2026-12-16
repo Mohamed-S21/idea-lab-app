@@ -1,5 +1,3 @@
-// Admin: the texts (EN/FR) and pictures of the home and about pages.
-// An empty field = the site shows its default text (shown as a hint).
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { api } from "../../api/client.js";
@@ -11,7 +9,6 @@ import { FormField } from "../../components/FormField.jsx";
 import { ErrorMessage } from "../../components/ErrorMessage.jsx";
 import { ImageUpload } from "../../components/ImageUpload.jsx";
 
-// "home.tagline" -> the default text in a language file.
 function defaultText(messages, key) {
   return key.split(".").reduce((part, name) => part?.[name], messages) ?? "";
 }

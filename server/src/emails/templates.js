@@ -1,5 +1,3 @@
-// The text of the emails, in English or French (the member's language).
-// Plain text only: simple, readable everywhere, and nothing to escape.
 import { env } from "../config/env.js";
 import { unsubscribeSignature } from "../utils/tokens.js";
 
@@ -21,7 +19,6 @@ export function unsubscribeLink(userId) {
   return `${env.clientUrl}/unsubscribe?u=${userId}&s=${unsubscribeSignature(userId)}`;
 }
 
-// A group email from the admin, with a greeting and an unsubscribe link.
 export function groupEmail(user, subject, message) {
   const link = unsubscribeLink(user.id);
   const text =
@@ -32,7 +29,6 @@ export function groupEmail(user, subject, message) {
     to: user.email,
     subject,
     text,
-    // Lets mail apps show their own "Unsubscribe" button.
     headers: { "List-Unsubscribe": `<${link}>` },
   };
 }

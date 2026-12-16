@@ -1,5 +1,3 @@
-// Admin: create quizzes and run them live (start, next question, close, finish).
-// Protected by requireRole("ADMIN") in routes/index.js.
 import { Router } from "express";
 import { prisma } from "../../db/prisma.js";
 import { AppError, notFound } from "../../utils/AppError.js";
@@ -26,7 +24,6 @@ async function loadQuiz(id) {
   return quiz;
 }
 
-// GET /api/admin/quizzes
 adminQuizzesRouter.get("/", async (req, res) => {
   const quizzes = await prisma.quiz.findMany({
     orderBy: { createdAt: "desc" },
@@ -40,7 +37,6 @@ adminQuizzesRouter.get("/", async (req, res) => {
   });
 });
 
-// POST /api/admin/quizzes { titleEn, titleFr, eventId?, questions: [...] }
 adminQuizzesRouter.post("/", async (req, res) => {
   const data = readQuizInput(req.body);
   const questions = readQuestions(req.body?.questions);
@@ -49,12 +45,10 @@ adminQuizzesRouter.post("/", async (req, res) => {
   res.status(201).json({ quiz: await loadQuiz(quiz.id) });
 });
 
-// GET /api/admin/quizzes/:id -> with the questions and the right answers
 adminQuizzesRouter.get("/:id", async (req, res) => {
   res.json({ quiz: await loadQuiz(parseId(req.params.id)) });
 });
 
-// PUT /api/admin/quizzes/:id -> only before the quiz starts
 adminQuizzesRouter.put("/:id", async (req, res) => {
   const id = parseId(req.params.id);
   const data = readQuizInput(req.body);
@@ -69,14 +63,12 @@ adminQuizzesRouter.put("/:id", async (req, res) => {
   res.json({ quiz: await loadQuiz(id) });
 });
 
-// DELETE /api/admin/quizzes/:id (with its questions and answers)
 adminQuizzesRouter.delete("/:id", async (req, res) => {
   const quiz = await loadQuiz(parseId(req.params.id));
   await prisma.quiz.delete({ where: { id: quiz.id } });
   res.json({ ok: true });
 });
 
-// POST /api/admin/quizzes/:id/start -> players can join (no question yet)
 adminQuizzesRouter.post("/:id/start", async (req, res) => {
   const id = parseId(req.params.id);
   await prisma.$transaction(async (tx) => {
@@ -87,7 +79,6 @@ adminQuizzesRouter.post("/:id/start", async (req, res) => {
   res.json(await liveState(id));
 });
 
-// POST /api/admin/quizzes/:id/next -> opens the next question with its timer
 adminQuizzesRouter.post("/:id/next", async (req, res) => {
   const id = parseId(req.params.id);
   await prisma.$transaction(async (tx) => {
@@ -110,7 +101,6 @@ adminQuizzesRouter.post("/:id/next", async (req, res) => {
   res.json(await liveState(id));
 });
 
-// Closes the current question now (if it is still open).
 async function closeCurrent(tx, quiz) {
   if (!quiz.currentQuestionId) return;
   const now = new Date();
@@ -120,7 +110,6 @@ async function closeCurrent(tx, quiz) {
   });
 }
 
-// POST /api/admin/quizzes/:id/close -> ends the timer of the current question
 adminQuizzesRouter.post("/:id/close", async (req, res) => {
   const id = parseId(req.params.id);
   await prisma.$transaction(async (tx) => {
@@ -131,7 +120,6 @@ adminQuizzesRouter.post("/:id/close", async (req, res) => {
   res.json(await liveState(id));
 });
 
-// POST /api/admin/quizzes/:id/finish -> final results
 adminQuizzesRouter.post("/:id/finish", async (req, res) => {
   const id = parseId(req.params.id);
   await prisma.$transaction(async (tx) => {
@@ -143,8 +131,6 @@ adminQuizzesRouter.post("/:id/finish", async (req, res) => {
   res.json(await liveState(id));
 });
 
-// What the admin screen shows: the question (with the right answer), how many
-// answered each option, how many players, the leaderboard.
 async function liveState(id) {
   const now = new Date();
   const quiz = await loadQuiz(id);
@@ -170,7 +156,6 @@ async function liveState(id) {
   };
 }
 
-// GET /api/admin/quizzes/:id/live -> asked every 2 seconds by the admin screen
 adminQuizzesRouter.get("/:id/live", async (req, res) => {
   res.json(await liveState(parseId(req.params.id)));
 });

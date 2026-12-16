@@ -1,4 +1,3 @@
-// Admin: attendance of each event (registered, present, rate).
 import { Link } from "react-router";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";
@@ -60,7 +59,6 @@ export function AdminStatsPage() {
                     <td>{event.checkedIn}</td>
                     <td>
                       {event.attendanceRate === null ? "—" : (
-                        // A bar drawn with <meter>: the browser shows it, and screen readers read the value.
                         <span className="rate">
                           <meter min="0" max="100" value={event.attendanceRate} aria-label={t("stats.rate")} /> {event.attendanceRate}%
                         </span>

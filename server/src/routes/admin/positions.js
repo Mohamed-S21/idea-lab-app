@@ -1,5 +1,3 @@
-// Admin: manage the club roles and open or close applications for each one.
-// Protected by requireRole("ADMIN") in routes/index.js.
 import { Router } from "express";
 import { prisma } from "../../db/prisma.js";
 import { AppError, notFound } from "../../utils/AppError.js";
@@ -21,9 +19,7 @@ function readPositionInput(body) {
     isOpen: check.boolean("isOpen"),
     sortOrder: check.integer("sortOrder", { required: false, min: 0, max: 1000 }) ?? 0,
   };
-  // One title is enough: the site shows the other language when one is empty.
   if (!data.titleEn && !data.titleFr) check.addError("titleEn", "TITLE_REQUIRED");
-  // "removeHolder": the person leaves the role.
   if (body?.removeHolder === true) data.holderId = null;
   check.done();
   return data;
@@ -52,13 +48,11 @@ const WITH_HOLDER_AND_PENDING = {
   _count: { select: { applications: { where: { status: "PENDING" } } } },
 };
 
-// GET /api/admin/positions
 adminPositionsRouter.get("/", async (req, res) => {
   const positions = await prisma.position.findMany({ orderBy: POSITION_ORDER, include: WITH_HOLDER_AND_PENDING });
   res.json({ positions: positions.map(toAdminPosition) });
 });
 
-// POST /api/admin/positions
 adminPositionsRouter.post("/", async (req, res) => {
   const position = await prisma.position.create({
     data: readPositionInput(req.body),
@@ -67,7 +61,6 @@ adminPositionsRouter.post("/", async (req, res) => {
   res.status(201).json({ position: toAdminPosition(position) });
 });
 
-// GET /api/admin/positions/:id -> the role and every application for it
 adminPositionsRouter.get("/:id", async (req, res) => {
   const id = parseId(req.params.id);
   const position = await prisma.position.findUnique({ where: { id }, include: WITH_HOLDER_AND_PENDING });
@@ -94,7 +87,6 @@ adminPositionsRouter.get("/:id", async (req, res) => {
   });
 });
 
-// PUT /api/admin/positions/:id -> edit, open or close applications
 adminPositionsRouter.put("/:id", async (req, res) => {
   const id = parseId(req.params.id);
   const data = readPositionInput(req.body);
@@ -105,7 +97,6 @@ adminPositionsRouter.put("/:id", async (req, res) => {
   res.json({ position: toAdminPosition(position) });
 });
 
-// DELETE /api/admin/positions/:id -> only a role nobody holds and nobody applied for.
 adminPositionsRouter.delete("/:id", async (req, res) => {
   const id = parseId(req.params.id);
   const position = await prisma.position.findUnique({
@@ -121,7 +112,6 @@ adminPositionsRouter.delete("/:id", async (req, res) => {
   res.json({ ok: true });
 });
 
-// POST /api/admin/positions/:id/photo (form field "file") -> new photo of the role
 adminPositionsRouter.post("/:id/photo", imageUpload, async (req, res) => {
   const id = parseId(req.params.id);
   requireFile(req);
@@ -134,7 +124,6 @@ adminPositionsRouter.post("/:id/photo", imageUpload, async (req, res) => {
   res.json({ position: toAdminPosition(position) });
 });
 
-// DELETE /api/admin/positions/:id/photo -> back to the default picture (or none)
 adminPositionsRouter.delete("/:id/photo", async (req, res) => {
   const id = parseId(req.params.id);
   const current = await prisma.position.findUnique({ where: { id } });

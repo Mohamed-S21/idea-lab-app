@@ -1,6 +1,3 @@
-// Documents of an event (slides, report...): upload before the deadline,
-// list, download with a short signed link, delete. Every route needs a login (requireAuth).
-// Who may see a document: its owner, their CURRENT teammates, and the admins.
 import { Router } from "express";
 import { prisma } from "../db/prisma.js";
 import { requireAuth } from "../middleware/auth.js";
@@ -10,7 +7,6 @@ import { areUploadsOpen } from "../utils/events.js";
 import { documentUpload, requireFile } from "../middleware/upload.js";
 import { deleteDocument, signedDocumentUrl, uploadDocument } from "../services/storage.js";
 
-// Mounted on /api/events (the documents of one event) and /api/documents (one document).
 export const eventDocumentsRouter = Router();
 export const documentsRouter = Router();
 
@@ -29,7 +25,6 @@ export function toDocumentResponse(document) {
 
 const WITH_OWNER = { user: { select: { id: true, firstName: true, lastName: true } } };
 
-// The ids of the people whose documents I may see for this event: me and my teammates.
 async function visibleOwners(userId, eventId) {
   const membership = await prisma.teamMember.findUnique({ where: { eventId_userId: { eventId, userId } } });
   if (!membership) return [userId];
@@ -37,8 +32,6 @@ async function visibleOwners(userId, eventId) {
   return team.map((member) => member.userId);
 }
 
-// A clean file name for the download: no folders, no strange characters,
-// and the extension of the REAL type.
 function cleanFileName(original, extension) {
   const base = String(original || "document")
     .replace(/\.[^.]*$/, "")
@@ -48,7 +41,6 @@ function cleanFileName(original, extension) {
   return `${base || "document"}.${extension}`;
 }
 
-// GET /api/events/:id/documents -> my documents and my teammates' documents
 eventDocumentsRouter.get("/:id/documents", requireAuth, async (req, res) => {
   const eventId = parseId(req.params.id);
   const owners = await visibleOwners(req.user.id, eventId);
@@ -60,7 +52,6 @@ eventDocumentsRouter.get("/:id/documents", requireAuth, async (req, res) => {
   res.json({ documents: documents.map(toDocumentResponse) });
 });
 
-// POST /api/events/:id/documents (form field "file")
 eventDocumentsRouter.post("/:id/documents", requireAuth, documentUpload, async (req, res) => {
   const eventId = parseId(req.params.id);
   requireFile(req);
@@ -96,8 +87,6 @@ eventDocumentsRouter.post("/:id/documents", requireAuth, documentUpload, async (
   }
 });
 
-// Finds a document the logged-in person may see. Otherwise 404:
-// we do not even say that the document exists.
 async function findVisibleDocument(user, id) {
   const document = await prisma.document.findUnique({ where: { id }, include: { event: true } });
   if (!document) throw notFound("Document");
@@ -107,13 +96,11 @@ async function findVisibleDocument(user, id) {
   return document;
 }
 
-// GET /api/documents/:id/link -> { url } valid 60 seconds
 documentsRouter.get("/:id/link", requireAuth, async (req, res) => {
   const document = await findVisibleDocument(req.user, parseId(req.params.id));
   res.json({ url: await signedDocumentUrl(document.storagePath, document.fileName) });
 });
 
-// DELETE /api/documents/:id -> the owner while uploads are open, or an admin
 documentsRouter.delete("/:id", requireAuth, async (req, res) => {
   const document = await findVisibleDocument(req.user, parseId(req.params.id));
   const isAdmin = req.user.role === "ADMIN";

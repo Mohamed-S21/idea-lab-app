@@ -1,4 +1,3 @@
-// Registration form. The server creates a MEMBER account and logs the person in.
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import { useAuth } from "../../auth/AuthContext.jsx";

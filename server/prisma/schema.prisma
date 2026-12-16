@@ -1,6 +1,3 @@
-// Database schema. Each model becomes a table in Supabase Postgres.
-// The connection URL is in prisma.config.js, not here (Prisma 7).
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -64,7 +61,6 @@ enum EmailStatus {
   FAILED
 }
 
-// A person with an account. The member code (IDL-0001) is computed from the id.
 model User {
   id           Int      @id @default(autoincrement())
   email        String   @unique
@@ -74,17 +70,11 @@ model User {
   role         Role     @default(MEMBER)
   isActive     Boolean  @default(true)
   language     Language @default(EN)
-  // Member profile (optional). Same codes as the join form:
-  // program: COMPUTER_SCIENCE, MECHANICAL_ENGINEERING, ELECTRICAL_ENGINEERING or PETROLEUM_GEOLOGY
-  // semester: S1 to S9, or GRADUATE; interest: ENTREPRENEURSHIP, TECH, DESIGN or COMMUNICATION
   program      String   @default("")
   semester     String   @default("")
   interest     String   @default("")
-  // The member agrees to appear on the public Team page.
   showOnSite   Boolean  @default(false)
-  // The member clicked "unsubscribe": no more group emails (password resets still arrive).
   emailOptOut  Boolean  @default(false)
-  // Demo accounts (npm run db:seed:demo). npm run db:demo:clear deletes them and all their data.
   isDemo       Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
@@ -106,8 +96,6 @@ model User {
   ideaVotes            IdeaVote[]
 }
 
-// One row per login session (used by our express-session store).
-// userId lets us log a user out everywhere (password reset, deactivation).
 model Session {
   sid       String   @id
   data      Json
@@ -119,9 +107,6 @@ model Session {
   @@index([userId])
 }
 
-// A club event. Every text exists in English and French.
-// startsAt can be empty: the site then shows "Date to be announced".
-// capacity empty = no limit.
 model Event {
   id            Int         @id @default(autoincrement())
   titleEn       String      @default("")
@@ -136,13 +121,9 @@ model Event {
   endsAt        DateTime?
   capacity      Int?
   status        EventStatus @default(DRAFT)
-  // Picture in Supabase Storage (bucket public-images). "" = no picture.
   imagePath     String      @default("")
-  // Teams (hackathon, pitch...): registered members form teams of teamMaxSize at most.
   teamsEnabled  Boolean     @default(false)
   teamMaxSize   Int         @default(4)
-  // Documents (slides, report): registered members upload until this moment.
-  // Empty = no uploads for this event.
   uploadDeadline DateTime?
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
@@ -158,15 +139,12 @@ model Event {
   @@index([status, startsAt])
 }
 
-// A member's place in an event. queuedAt gives the order of the waiting list.
 model Registration {
   id        Int                @id @default(autoincrement())
   eventId   Int
   userId    Int
   status    RegistrationStatus @default(REGISTERED)
   queuedAt  DateTime           @default(now())
-  // Check-in on the event day. The member shows a QR code with this random token;
-  // an admin scans it. Created the first time the member opens the QR code.
   checkInToken String?   @unique
   checkedInAt  DateTime?
   createdAt DateTime           @default(now())
@@ -179,9 +157,6 @@ model Registration {
   @@index([eventId, status, queuedAt])
 }
 
-// A role in the club bureau (President, Communications Lead...).
-// The admin opens a position (isOpen) to receive applications, and closes it.
-// holder = the member who has the role (set when the admin accepts an application).
 model Position {
   id            Int      @id @default(autoincrement())
   titleEn       String   @default("")
@@ -190,8 +165,6 @@ model Position {
   descriptionFr String   @default("")
   isOpen        Boolean  @default(false)
   sortOrder     Int      @default(0)
-  // photoUrl = a picture shipped with the site (/images/president.jpg);
-  // photoPath = a picture uploaded by the admin (Supabase Storage), used first.
   photoUrl      String   @default("")
   photoPath     String   @default("")
   holderId      Int?
@@ -202,8 +175,6 @@ model Position {
   applications Application[]
 }
 
-// An application of a member for one position. Optional: being a member
-// does not need an application. One application per member and per position.
 model Application {
   id           Int               @id @default(autoincrement())
   positionId   Int
@@ -224,9 +195,6 @@ model Application {
   @@index([status])
 }
 
-// A "forgot password" link. We store only the SHA-256 hash of the token:
-// someone who reads the database cannot use the links.
-// Valid 30 minutes, used once (usedAt).
 model PasswordResetToken {
   id        Int       @id @default(autoincrement())
   userId    Int
@@ -240,8 +208,6 @@ model PasswordResetToken {
   @@index([userId])
 }
 
-// News written by the admin, in English and French.
-// publishedAt empty = draft. isPublic false = only logged-in members see it.
 model Announcement {
   id          Int       @id @default(autoincrement())
   titleEn     String    @default("")
@@ -259,9 +225,6 @@ model Announcement {
   @@index([publishedAt])
 }
 
-// One row per sending (a reset email, or a group email to many members).
-// Used for the admin's log and to count the emails sent today (free limit: 100 a day).
-// mode = "console" or "resend": only real sendings count against the Resend limit.
 model EmailLog {
   id             Int         @id @default(autoincrement())
   kind           EmailKind
@@ -279,7 +242,6 @@ model EmailLog {
   @@index([mode, createdAt])
 }
 
-// A picture of the Gallery page (file in Supabase Storage, bucket public-images).
 model GalleryPhoto {
   id        Int      @id @default(autoincrement())
   imagePath String
@@ -289,9 +251,6 @@ model GalleryPhoto {
   createdAt DateTime @default(now())
 }
 
-// Texts and pictures of the site that the admin can change (CMS).
-// key = the place on the site ("home.tagline", "about.picture"...). The list of keys
-// is fixed in the server (utils/siteContent.js). An empty value = the default text.
 model SiteContent {
   key       String   @id
   valueEn   String   @default("")
@@ -300,7 +259,6 @@ model SiteContent {
   updatedAt DateTime @updatedAt
 }
 
-// "What to prepare" for an event (bring a laptop, read the rules...), written by the admin.
 model ChecklistItem {
   id        Int    @id @default(autoincrement())
   eventId   Int
@@ -314,7 +272,6 @@ model ChecklistItem {
   @@index([eventId])
 }
 
-// A member ticked an item of the checklist. One row per member and item.
 model ChecklistCheck {
   itemId    Int
   userId    Int
@@ -326,7 +283,6 @@ model ChecklistCheck {
   @@id([itemId, userId])
 }
 
-// A team for one event. Members join with the code (given by a teammate).
 model Team {
   id        Int      @id @default(autoincrement())
   eventId   Int
@@ -340,8 +296,6 @@ model Team {
   @@unique([eventId, name])
 }
 
-// A member in a team. eventId is copied here so the database itself
-// refuses a second team for the same member and event (@@unique below).
 model TeamMember {
   teamId   Int
   userId   Int
@@ -356,8 +310,6 @@ model TeamMember {
   @@unique([eventId, userId])
 }
 
-// A file uploaded by a member for an event (bucket private-docs).
-// Only the owner, their current teammates and the admins get a download link.
 model Document {
   id          Int      @id @default(autoincrement())
   eventId     Int
@@ -374,11 +326,6 @@ model Document {
   @@index([eventId, userId])
 }
 
-// A form written by the admin (registration details, feedback, survey...).
-// fields = a list of questions: [{ id, labelEn, labelFr, type, required, options }]
-// (type: TEXT, LONG_TEXT, CHOICE or RATING). The questions are locked once
-// someone answered, so the answers always match them.
-// eventId set = only the people registered to that event can answer.
 model Form {
   id            Int      @id @default(autoincrement())
   titleEn       String   @default("")
@@ -395,8 +342,6 @@ model Form {
   responses FormResponse[]
 }
 
-// The answers of one member to one form: { "q1": "text", "q2": 4, ... }.
-// One answer per member; sending again replaces it while the form is open.
 model FormResponse {
   id        Int      @id @default(autoincrement())
   formId    Int
@@ -411,16 +356,12 @@ model FormResponse {
   @@unique([formId, userId])
 }
 
-// A live quiz (during an event). The admin shows one question at a time;
-// players see it on their phone (the page asks the server every 2 seconds).
-// eventId set = only the people registered to that event can play.
 model Quiz {
   id                Int        @id @default(autoincrement())
   titleEn           String     @default("")
   titleFr           String     @default("")
   status            QuizStatus @default(DRAFT)
   eventId           Int?
-  // The question on screen now (null before the first one).
   currentQuestionId Int?
   createdAt         DateTime   @default(now())
   updatedAt         DateTime   @updatedAt
@@ -430,8 +371,6 @@ model Quiz {
   answers   QuizAnswer[]
 }
 
-// One question with 2 to 4 options. correctIndex is NEVER sent to players
-// before the question closes. openedAt/closesAt are set by the server clock.
 model QuizQuestion {
   id           Int       @id @default(autoincrement())
   quizId       Int
@@ -450,7 +389,6 @@ model QuizQuestion {
   @@index([quizId])
 }
 
-// A player's answer. One per question (@@unique), points computed by the server.
 model QuizAnswer {
   id          Int      @id @default(autoincrement())
   quizId      Int
@@ -469,8 +407,6 @@ model QuizAnswer {
   @@index([quizId, userId])
 }
 
-// The idea board: members share project ideas and vote for the ones they like.
-// isHidden = the admin removed it from the board (kept in the database).
 model Idea {
   id          Int      @id @default(autoincrement())
   title       String
@@ -485,7 +421,6 @@ model Idea {
   @@index([authorId, createdAt])
 }
 
-// One vote per member and idea (the primary key itself forbids a second one).
 model IdeaVote {
   ideaId    Int
   userId    Int

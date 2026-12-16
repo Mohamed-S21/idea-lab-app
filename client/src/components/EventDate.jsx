@@ -1,4 +1,3 @@
-// Shows when an event happens, or "Date to be announced" when there is no date.
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { formatDateTime, formatTime } from "../utils/dates.js";
 

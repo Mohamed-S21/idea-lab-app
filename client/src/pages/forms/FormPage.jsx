@@ -1,4 +1,3 @@
-// Answer a form. Sending again replaces my answers while the form is open.
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api } from "../../api/client.js";

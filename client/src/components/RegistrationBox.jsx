@@ -1,5 +1,3 @@
-// The box on an event page: register, join the waiting list, or cancel.
-// The server decides REGISTERED or WAITLISTED; React only shows the result.
 import { useState } from "react";
 import { Link, useLocation } from "react-router";
 import { api } from "../api/client.js";
@@ -7,7 +5,6 @@ import { useAuth } from "../auth/AuthContext.jsx";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { ErrorMessage } from "./ErrorMessage.jsx";
 
-// "Add to my calendar": a normal link to the .ics file (opens the phone's calendar).
 function CalendarLink({ event }) {
   const { language, t } = useLanguage();
   if (!event.startsAt || event.isPast || event.status !== "PUBLISHED") return null;
@@ -69,7 +66,6 @@ export function RegistrationBox({ event, onChange }) {
 
   return (
     <aside className="card side-box">
-      {/* aria-live: screen readers announce the message when it appears. */}
       <div aria-live="polite">
         {message && <p className="alert alert-success">{message}</p>}
       </div>

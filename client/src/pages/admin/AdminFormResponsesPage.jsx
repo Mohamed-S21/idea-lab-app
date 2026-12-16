@@ -1,4 +1,3 @@
-// Admin: the answers of a form in a table, and the CSV download.
 import { Link, useParams } from "react-router";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";

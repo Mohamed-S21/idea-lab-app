@@ -1,4 +1,3 @@
-// Admin: change the texts (EN/FR) and pictures of the home and about pages.
 import { Router } from "express";
 import { prisma } from "../../db/prisma.js";
 import { AppError } from "../../utils/AppError.js";
@@ -10,7 +9,6 @@ export const adminContentRouter = Router();
 
 const MAX_TEXT = 2000;
 
-// GET /api/admin/content -> every key, filled or not
 adminContentRouter.get("/", async (req, res) => {
   const rows = new Map((await prisma.siteContent.findMany()).map((row) => [row.key, row]));
   res.json({
@@ -23,14 +21,12 @@ adminContentRouter.get("/", async (req, res) => {
   });
 });
 
-// PUT /api/admin/content/texts { texts: { "home.tagline": { valueEn, valueFr }, ... } }
 adminContentRouter.put("/texts", async (req, res) => {
   const texts = req.body?.texts;
   if (!texts || typeof texts !== "object" || Array.isArray(texts)) {
     throw new AppError(400, "VALIDATION_ERROR", "Some fields are invalid.", { texts: "REQUIRED" });
   }
 
-  // Only known keys and short strings: the admin cannot create random keys.
   const errors = {};
   const updates = [];
   for (const [key, value] of Object.entries(texts)) {
@@ -47,7 +43,6 @@ adminContentRouter.put("/texts", async (req, res) => {
     throw new AppError(400, "VALIDATION_ERROR", "Some fields are invalid.", errors);
   }
 
-  // All the texts are saved together, or none of them.
   await prisma.$transaction(
     updates.map(({ key, valueEn, valueFr }) =>
       prisma.siteContent.upsert({
@@ -66,7 +61,6 @@ function readImageKey(req) {
   return key;
 }
 
-// POST /api/admin/content/images/:key (form field "file")
 adminContentRouter.post("/images/:key", imageUpload, async (req, res) => {
   const key = readImageKey(req);
   requireFile(req);
@@ -77,7 +71,6 @@ adminContentRouter.post("/images/:key", imageUpload, async (req, res) => {
   res.json({ key, url: publicImageUrl(row.imagePath) });
 });
 
-// DELETE /api/admin/content/images/:key -> back to the default picture
 adminContentRouter.delete("/images/:key", async (req, res) => {
   const key = readImageKey(req);
   const current = await prisma.siteContent.findUnique({ where: { key } });

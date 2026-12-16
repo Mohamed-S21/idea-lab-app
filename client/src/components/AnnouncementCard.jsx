@@ -1,4 +1,3 @@
-// One announcement: title, date, text (line breaks kept), "members only" label.
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { formatDate } from "../utils/dates.js";
 import { Badge } from "./Badge.jsx";

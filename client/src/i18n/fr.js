@@ -1,4 +1,3 @@
-// French texts of the interface (same keys as en.js).
 export const fr = {
   common: {
     appName: "DAUST IDEA LAB",

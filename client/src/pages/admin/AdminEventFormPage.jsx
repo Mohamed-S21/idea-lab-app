@@ -1,5 +1,3 @@
-// Create (/admin/events/new) or edit (/admin/events/:id) an event.
-// When editing, the list of registered people is shown under the form.
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api } from "../../api/client.js";
@@ -21,7 +19,6 @@ const EMPTY_FORM = {
   teamsEnabled: false, teamMaxSize: 4, uploadDeadline: "",
 };
 
-// Server event -> form values (dates for datetime-local inputs, numbers as text).
 function toForm(event) {
   return {
     ...EMPTY_FORM,
@@ -202,7 +199,6 @@ export function AdminEventFormPage() {
         </div>
       </form>
 
-      {/* The picture is saved at once (its own request), after the event exists. */}
       {!isNew && (
         <section className="card section">
           <ImageUpload

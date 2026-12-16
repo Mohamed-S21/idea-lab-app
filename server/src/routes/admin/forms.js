@@ -1,5 +1,3 @@
-// Admin: create forms, open or close them, read the answers, export them as CSV.
-// Protected by requireRole("ADMIN") in routes/index.js.
 import { Router } from "express";
 import { prisma } from "../../db/prisma.js";
 import { AppError, notFound } from "../../utils/AppError.js";
@@ -27,8 +25,6 @@ async function checkEvent(eventId) {
   }
 }
 
-// Same questions? Compared property by property: Postgres (JSONB) does not keep
-// the order of the keys, so comparing two JSON strings would see false changes.
 function sameFields(a, b) {
   const describe = (field) => [field.id, field.labelEn, field.labelFr, field.type, field.required, (field.options ?? []).join("\n")].join("|");
   return a.length === b.length && a.every((field, index) => describe(field) === describe(b[index]));
@@ -36,13 +32,11 @@ function sameFields(a, b) {
 
 const withCount = (form) => toFormResponse(form, { responseCount: form._count.responses });
 
-// GET /api/admin/forms
 adminFormsRouter.get("/", async (req, res) => {
   const forms = await prisma.form.findMany({ orderBy: { createdAt: "desc" }, include: WITH_EVENT_AND_COUNT });
   res.json({ forms: forms.map(withCount) });
 });
 
-// POST /api/admin/forms { title..., isOpen, eventId?, fields: [...] }
 adminFormsRouter.post("/", async (req, res) => {
   const data = readFormInput(req.body);
   const fields = readFields(req.body?.fields);
@@ -51,12 +45,10 @@ adminFormsRouter.post("/", async (req, res) => {
   res.status(201).json({ form: withCount(form) });
 });
 
-// GET /api/admin/forms/:id
 adminFormsRouter.get("/:id", async (req, res) => {
   res.json({ form: withCount(await findForm(parseId(req.params.id))) });
 });
 
-// PUT /api/admin/forms/:id -> the questions can change only while nobody answered
 adminFormsRouter.put("/:id", async (req, res) => {
   const current = await findForm(parseId(req.params.id));
   const data = readFormInput(req.body);
@@ -69,7 +61,6 @@ adminFormsRouter.put("/:id", async (req, res) => {
   res.json({ form: withCount(form) });
 });
 
-// DELETE /api/admin/forms/:id -> the form and all its answers
 adminFormsRouter.delete("/:id", async (req, res) => {
   const form = await findForm(parseId(req.params.id));
   await prisma.form.delete({ where: { id: form.id } });
@@ -84,7 +75,6 @@ async function loadResponses(formId) {
   });
 }
 
-// GET /api/admin/forms/:id/responses
 adminFormsRouter.get("/:id/responses", async (req, res) => {
   const form = await findForm(parseId(req.params.id));
   const responses = await loadResponses(form.id);
@@ -99,7 +89,6 @@ adminFormsRouter.get("/:id/responses", async (req, res) => {
   });
 });
 
-// GET /api/admin/forms/:id/responses.csv -> one line per member, one column per question
 adminFormsRouter.get("/:id/responses.csv", async (req, res) => {
   const form = await findForm(parseId(req.params.id));
   const responses = await loadResponses(form.id);

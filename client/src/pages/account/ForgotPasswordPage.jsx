@@ -1,5 +1,3 @@
-// "Forgot your password?": asks for the email and sends a reset link.
-// The answer is the same whether the email has an account or not (privacy).
 import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../../api/client.js";

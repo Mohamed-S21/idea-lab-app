@@ -1,6 +1,3 @@
-// Member space: member code, next event, my registrations, my profile,
-// and my applications for club roles (optional).
-// and the latest announcements. (Later phases add teams, documents and the checklist.)
 import { Link } from "react-router";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
@@ -61,7 +58,6 @@ function MyApplications({ applications, openPositions }) {
   );
 }
 
-// Under the next event: my checklist progress and my team, with a link to the event.
 function NextEventTools({ event }) {
   const { t } = useLanguage();
   const { checklist, teamName } = event;
@@ -75,7 +71,6 @@ function NextEventTools({ event }) {
   );
 }
 
-// The 3 newest announcements (members also see the members-only ones).
 function LatestNews() {
   const { t } = useLanguage();
   const { data } = useApi("/announcements");
@@ -96,7 +91,6 @@ function LatestNews() {
   );
 }
 
-// A live quiz is running: a big button to join it.
 function LiveQuizzes() {
   const { t, pick } = useLanguage();
   const { data } = useApi("/quizzes");
@@ -116,7 +110,6 @@ function LiveQuizzes() {
   );
 }
 
-// Forms waiting for my answer (a link to the forms page).
 function FormsToAnswer() {
   const { t } = useLanguage();
   const { data } = useApi("/forms");
@@ -135,7 +128,6 @@ export function DashboardPage() {
   const { user } = useAuth();
   const { t } = useLanguage();
   const { data, error, loading } = useApi("/dashboard");
-  // The next event is already shown on top: do not repeat it in the list.
   const otherUpcoming = (data?.upcoming ?? []).filter((event) => event.id !== data?.nextEvent?.id);
 
   return (

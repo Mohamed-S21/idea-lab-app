@@ -1,4 +1,3 @@
-// My account: profile, club emails, password.
 import { Link } from "react-router";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
