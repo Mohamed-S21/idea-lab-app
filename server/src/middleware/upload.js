@@ -26,8 +26,9 @@ function singleFile(field, maxMb) {
     });
 }
 
-// Pictures: 5 MB at most.
+// Pictures: 5 MB at most. Documents (PDF, DOCX, PPTX): 10 MB at most.
 export const imageUpload = singleFile("file", 5);
+export const documentUpload = singleFile("file", 10);
 
 export function requireFile(req) {
   if (!req.file) {

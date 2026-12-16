@@ -7,6 +7,7 @@
 import { prisma } from "../db/prisma.js";
 import { AppError, notFound } from "../utils/AppError.js";
 import { isPastEvent } from "../utils/events.js";
+import { leaveTeam } from "./teams.js";
 
 async function lockEvent(tx, eventId) {
   await tx.$queryRaw`SELECT id FROM "Event" WHERE id = ${eventId} FOR UPDATE`;
@@ -88,6 +89,8 @@ export function cancelRegistration(userId, eventId) {
     }
 
     await tx.registration.update({ where: key, data: { status: "CANCELLED" } });
+    // Without a registration, the member is no longer in a team for this event.
+    await leaveTeam(tx, userId, eventId);
 
     // A seat is free again: give it to the first person on the waiting list.
     const promotedUserIds = event.status === "PUBLISHED" ? await fillFreeSpots(tx, event) : [];

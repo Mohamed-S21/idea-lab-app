@@ -18,4 +18,22 @@ export function detectImageType(buffer) {
   return null;
 }
 
+// Returns "application/pdf", the DOCX or the PPTX type, or null.
+// DOCX and PPTX files are ZIP archives: we look for the file that only
+// a Word document (word/document.xml) or a PowerPoint (ppt/presentation.xml) contains.
+export function detectDocumentType(buffer) {
+  if (!buffer || buffer.length < 8) return null;
+  if (startsWith(buffer, ascii("%PDF-"))) return "application/pdf";
+  if (startsWith(buffer, [0x50, 0x4b, 0x03, 0x04])) {
+    if (buffer.includes("word/document.xml")) return DOCX;
+    if (buffer.includes("ppt/presentation.xml")) return PPTX;
+  }
+  return null;
+}
+
+const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+
+export const DOCUMENT_EXTENSIONS = { "application/pdf": "pdf", [DOCX]: "docx", [PPTX]: "pptx" };
+
 export const IMAGE_EXTENSIONS = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };

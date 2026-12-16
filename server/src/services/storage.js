@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { env } from "../config/env.js";
 import { AppError } from "../utils/AppError.js";
-import { detectImageType, IMAGE_EXTENSIONS } from "../utils/fileTypes.js";
+import { detectDocumentType, detectImageType, DOCUMENT_EXTENSIONS, IMAGE_EXTENSIONS } from "../utils/fileTypes.js";
 
 export const BUCKETS = { images: "public-images", docs: "private-docs" };
 
@@ -72,4 +72,42 @@ export async function replaceImage(file, folder, oldPath, save) {
   }
   await deleteImage(oldPath);
   return result;
+}
+
+// ---------- Private documents (bucket private-docs) ----------
+
+// Checks that the file is really a PDF, DOCX or PPTX, then stores it.
+// Returns { path, mimeType, extension }.
+export async function uploadDocument(file, folder) {
+  const mimeType = detectDocumentType(file?.buffer);
+  if (!mimeType) {
+    throw new AppError(400, "INVALID_FILE_TYPE", "Only PDF, DOCX or PPTX documents are accepted.");
+  }
+  const extension = DOCUMENT_EXTENSIONS[mimeType];
+  const path = `${folder}/${randomUUID()}.${extension}`;
+  const { error } = await storageClient().from(BUCKETS.docs).upload(path, file.buffer, { contentType: mimeType, upsert: false });
+  if (error) {
+    console.error("Storage upload failed:", error.message);
+    throw new AppError(502, "STORAGE_ERROR", "The file could not be stored. Try again.");
+  }
+  return { path, mimeType, extension };
+}
+
+export async function deleteDocument(path) {
+  if (!path || !supabase) return;
+  const { error } = await supabase.storage.from(BUCKETS.docs).remove([path]);
+  if (error) console.error("Storage delete failed:", path, error.message);
+}
+
+// A link valid 60 seconds. We create it only AFTER checking that the person
+// may see the document; the bucket itself is private.
+export async function signedDocumentUrl(path, fileName) {
+  const { data, error } = await storageClient()
+    .from(BUCKETS.docs)
+    .createSignedUrl(path, 60, { download: fileName });
+  if (error) {
+    console.error("Signed URL failed:", error.message);
+    throw new AppError(502, "STORAGE_ERROR", "The download link could not be created.");
+  }
+  return data.signedUrl;
 }

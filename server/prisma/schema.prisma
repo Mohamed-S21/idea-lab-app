@@ -91,6 +91,9 @@ model User {
   resetTokens          PasswordResetToken[]
   announcements        Announcement[]
   sentEmails           EmailLog[]
+  checklistChecks      ChecklistCheck[]
+  teamMemberships      TeamMember[]
+  documents            Document[]
 }
 
 // One row per login session (used by our express-session store).
@@ -125,10 +128,20 @@ model Event {
   status        EventStatus @default(DRAFT)
   // Picture in Supabase Storage (bucket public-images). "" = no picture.
   imagePath     String      @default("")
+  // Teams (hackathon, pitch...): registered members form teams of teamMaxSize at most.
+  teamsEnabled  Boolean     @default(false)
+  teamMaxSize   Int         @default(4)
+  // Documents (slides, report): registered members upload until this moment.
+  // Empty = no uploads for this event.
+  uploadDeadline DateTime?
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
-  registrations Registration[]
+  registrations  Registration[]
+  checklistItems ChecklistItem[]
+  teams          Team[]
+  teamMembers    TeamMember[]
+  documents      Document[]
 
   @@index([status, startsAt])
 }
@@ -269,4 +282,78 @@ model SiteContent {
   valueFr   String   @default("")
   imagePath String   @default("")
   updatedAt DateTime @updatedAt
+}
+
+// "What to prepare" for an event (bring a laptop, read the rules...), written by the admin.
+model ChecklistItem {
+  id        Int    @id @default(autoincrement())
+  eventId   Int
+  labelEn   String @default("")
+  labelFr   String @default("")
+  sortOrder Int    @default(0)
+
+  event  Event            @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  checks ChecklistCheck[]
+
+  @@index([eventId])
+}
+
+// A member ticked an item of the checklist. One row per member and item.
+model ChecklistCheck {
+  itemId    Int
+  userId    Int
+  createdAt DateTime @default(now())
+
+  item ChecklistItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  user User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([itemId, userId])
+}
+
+// A team for one event. Members join with the code (given by a teammate).
+model Team {
+  id        Int      @id @default(autoincrement())
+  eventId   Int
+  name      String
+  code      String   @unique
+  createdAt DateTime @default(now())
+
+  event   Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  members TeamMember[]
+
+  @@unique([eventId, name])
+}
+
+// A member in a team. eventId is copied here so the database itself
+// refuses a second team for the same member and event (@@unique below).
+model TeamMember {
+  teamId   Int
+  userId   Int
+  eventId  Int
+  joinedAt DateTime @default(now())
+
+  team  Team  @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+  @@unique([eventId, userId])
+}
+
+// A file uploaded by a member for an event (bucket private-docs).
+// Only the owner, their current teammates and the admins get a download link.
+model Document {
+  id          Int      @id @default(autoincrement())
+  eventId     Int
+  userId      Int
+  storagePath String   @unique
+  fileName    String
+  mimeType    String
+  sizeBytes   Int
+  createdAt   DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, userId])
 }

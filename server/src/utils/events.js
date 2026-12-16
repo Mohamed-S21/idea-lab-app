@@ -13,6 +13,11 @@ export function isPastEvent(event, now = new Date()) {
   return lastMoment !== null && lastMoment < now;
 }
 
+// Members can upload documents for a published event until its deadline.
+export function areUploadsOpen(event, now = new Date()) {
+  return event.status === "PUBLISHED" && event.uploadDeadline !== null && now < event.uploadDeadline;
+}
+
 // Order for lists: upcoming events (soonest first), then "date to be announced",
 // then past events (most recent first).
 export function sortEvents(events, now = new Date()) {
@@ -42,6 +47,9 @@ export function readEventInput(body) {
     startsAt: check.date("startsAt"),
     endsAt: check.date("endsAt"),
     capacity: check.integer("capacity", { required: false, min: 1, max: 10000 }),
+    teamsEnabled: check.boolean("teamsEnabled"),
+    teamMaxSize: check.integer("teamMaxSize", { required: false, min: 2, max: 20 }) ?? 4,
+    uploadDeadline: check.date("uploadDeadline"),
   };
 
   // One title is enough: the site shows the other language when one is empty.
@@ -75,6 +83,10 @@ export function toEventResponse(event, counts, myStatus = null) {
     endsAt: event.endsAt,
     capacity: event.capacity,
     imageUrl: publicImageUrl(event.imagePath),
+    teamsEnabled: event.teamsEnabled,
+    teamMaxSize: event.teamMaxSize,
+    uploadDeadline: event.uploadDeadline,
+    uploadsOpen: areUploadsOpen(event),
     registeredCount: registered,
     waitlistCount: counts?.waitlisted ?? 0,
     spotsLeft: event.capacity === null ? null : Math.max(0, event.capacity - registered),
