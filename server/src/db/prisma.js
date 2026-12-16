@@ -20,6 +20,14 @@ const adapter = new PrismaPg({
   ssl: { ca: readFileSync(env.databaseCaPath, "utf8") },
   // Small pool: the free Supabase pooler accepts few connections.
   max: 5,
+  // The Supabase pooler sometimes closes connections that are idle or old, and a
+  // request that reused one failed with "Server has closed the connection".
+  // So we close idle connections ourselves after 10 s, replace every connection
+  // after 5 minutes, and send TCP keep-alive packets so the network keeps them open.
+  idleTimeoutMillis: 10_000,
+  maxLifetimeSeconds: 300,
+  keepAlive: true,
+  connectionTimeoutMillis: 10_000,
 });
 
 export const prisma = new PrismaClient({ adapter });
