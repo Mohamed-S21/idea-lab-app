@@ -11,6 +11,7 @@ import { announcementsRouter } from "./announcements.js";
 import { galleryRouter } from "./gallery.js";
 import { contentRouter } from "./content.js";
 import { formsRouter } from "./forms.js";
+import { quizzesRouter } from "./quizzes.js";
 import { eventSpaceRouter } from "./eventSpace.js";
 import { documentsRouter, eventDocumentsRouter } from "./documents.js";
 import { dashboardRouter } from "./dashboard.js";
@@ -26,6 +27,7 @@ import { adminContentRouter } from "./admin/content.js";
 import { adminEventToolsRouter } from "./admin/eventTools.js";
 import { adminCheckInRouter } from "./admin/checkIn.js";
 import { adminFormsRouter } from "./admin/forms.js";
+import { adminQuizzesRouter } from "./admin/quizzes.js";
 
 export const apiRouter = Router();
 
@@ -52,6 +54,7 @@ apiRouter.use("/content", contentRouter);
 // Logged-in members only.
 apiRouter.use("/dashboard", requireAuth, dashboardRouter);
 apiRouter.use("/forms", requireAuth, formsRouter);
+apiRouter.use("/quizzes", requireAuth, quizzesRouter);
 
 // Everything under /api/admin needs an admin.
 const adminRouter = Router();
@@ -67,5 +70,6 @@ adminRouter.use("/emails", adminEmailsRouter);
 adminRouter.use("/gallery", adminGalleryRouter);
 adminRouter.use("/content", adminContentRouter);
 adminRouter.use("/forms", adminFormsRouter);
+adminRouter.use("/quizzes", adminQuizzesRouter);
 adminRouter.use("/", adminCheckInRouter);
 apiRouter.use("/admin", adminRouter);

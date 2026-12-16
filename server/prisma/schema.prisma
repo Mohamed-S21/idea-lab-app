@@ -48,6 +48,12 @@ enum ApplicationStatus {
   REJECTED
 }
 
+enum QuizStatus {
+  DRAFT
+  LIVE
+  FINISHED
+}
+
 enum EmailKind {
   PASSWORD_RESET
   GROUP
@@ -95,6 +101,7 @@ model User {
   teamMemberships      TeamMember[]
   documents            Document[]
   formResponses        FormResponse[]
+  quizAnswers          QuizAnswer[]
 }
 
 // One row per login session (used by our express-session store).
@@ -144,6 +151,7 @@ model Event {
   teamMembers    TeamMember[]
   documents      Document[]
   forms          Form[]
+  quizzes        Quiz[]
 
   @@index([status, startsAt])
 }
@@ -399,4 +407,62 @@ model FormResponse {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([formId, userId])
+}
+
+// A live quiz (during an event). The admin shows one question at a time;
+// players see it on their phone (the page asks the server every 2 seconds).
+// eventId set = only the people registered to that event can play.
+model Quiz {
+  id                Int        @id @default(autoincrement())
+  titleEn           String     @default("")
+  titleFr           String     @default("")
+  status            QuizStatus @default(DRAFT)
+  eventId           Int?
+  // The question on screen now (null before the first one).
+  currentQuestionId Int?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  event     Event?         @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  questions QuizQuestion[]
+  answers   QuizAnswer[]
+}
+
+// One question with 2 to 4 options. correctIndex is NEVER sent to players
+// before the question closes. openedAt/closesAt are set by the server clock.
+model QuizQuestion {
+  id           Int       @id @default(autoincrement())
+  quizId       Int
+  textEn       String    @default("")
+  textFr       String    @default("")
+  options      String[]
+  correctIndex Int
+  timeLimitSec Int       @default(20)
+  sortOrder    Int       @default(0)
+  openedAt     DateTime?
+  closesAt     DateTime?
+
+  quiz    Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers QuizAnswer[]
+
+  @@index([quizId])
+}
+
+// A player's answer. One per question (@@unique), points computed by the server.
+model QuizAnswer {
+  id          Int      @id @default(autoincrement())
+  quizId      Int
+  questionId  Int
+  userId      Int
+  choiceIndex Int
+  isCorrect   Boolean
+  points      Int
+  answeredAt  DateTime @default(now())
+
+  quiz     Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  question QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, userId])
+  @@index([quizId, userId])
 }
