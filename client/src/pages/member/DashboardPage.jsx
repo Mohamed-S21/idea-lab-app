@@ -1,6 +1,6 @@
 // Member space: member code, next event, my registrations, my profile,
 // and my applications for club roles (optional).
-// (Later phases add teams, documents, announcements and the checklist.)
+// and the latest announcements. (Later phases add teams, documents and the checklist.)
 import { Link } from "react-router";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
@@ -10,6 +10,7 @@ import { semesterLabel } from "../../utils/semesters.js";
 import { Badge, STATUS_TONES } from "../../components/Badge.jsx";
 import { EventCard } from "../../components/EventCard.jsx";
 import { ErrorMessage } from "../../components/ErrorMessage.jsx";
+import { AnnouncementCard } from "../../components/AnnouncementCard.jsx";
 
 function ProfileSummary() {
   const { user } = useAuth();
@@ -28,7 +29,7 @@ function ProfileSummary() {
         <dd>{user.interest ? t(`apply.interests.${user.interest}`) : notGiven}</dd>
       </dl>
       <p className="label">{user.showOnSite ? t("dashboard.shownOnSite") : t("dashboard.hiddenOnSite")}</p>
-      <Link to="/join" className="button button-secondary">
+      <Link to="/account" className="button button-secondary">
         {t("dashboard.editProfile")}
       </Link>
     </section>
@@ -56,6 +57,27 @@ function MyApplications({ applications, openPositions }) {
           {t("dashboard.seeRoles")} ({openPositions})
         </Link>
       )}
+    </section>
+  );
+}
+
+// The 3 newest announcements (members also see the members-only ones).
+function LatestNews() {
+  const { t } = useLanguage();
+  const { data } = useApi("/announcements");
+  const latest = (data?.announcements ?? []).slice(0, 3);
+  if (latest.length === 0) return null;
+  return (
+    <section>
+      <h2>{t("dashboard.newsTitle")}</h2>
+      <div className="stack">
+        {latest.map((announcement) => (
+          <AnnouncementCard key={announcement.id} announcement={announcement} />
+        ))}
+      </div>
+      <p>
+        <Link to="/news">{t("dashboard.allNews")}</Link>
+      </p>
     </section>
   );
 }
@@ -100,6 +122,8 @@ export function DashboardPage() {
                 </div>
               </>
             )}
+
+            <LatestNews />
 
             {data.past.length > 0 && (
               <>

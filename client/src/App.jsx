@@ -11,6 +11,11 @@ import { EventDetailsPage } from "./pages/public/EventDetailsPage.jsx";
 import { NotFoundPage } from "./pages/public/NotFoundPage.jsx";
 import { LoginPage } from "./pages/account/LoginPage.jsx";
 import { RegisterPage } from "./pages/account/RegisterPage.jsx";
+import { ForgotPasswordPage } from "./pages/account/ForgotPasswordPage.jsx";
+import { ResetPasswordPage } from "./pages/account/ResetPasswordPage.jsx";
+import { UnsubscribePage } from "./pages/account/UnsubscribePage.jsx";
+import { NewsPage } from "./pages/public/NewsPage.jsx";
+import { AccountPage } from "./pages/member/AccountPage.jsx";
 import { DashboardPage } from "./pages/member/DashboardPage.jsx";
 import { JoinPage } from "./pages/member/JoinPage.jsx";
 import { AdminHomePage } from "./pages/admin/AdminHomePage.jsx";
@@ -18,6 +23,10 @@ import { AdminEventsPage } from "./pages/admin/AdminEventsPage.jsx";
 import { AdminEventFormPage } from "./pages/admin/AdminEventFormPage.jsx";
 import { AdminPositionsPage } from "./pages/admin/AdminPositionsPage.jsx";
 import { AdminPositionPage } from "./pages/admin/AdminPositionPage.jsx";
+import { AdminAnnouncementsPage } from "./pages/admin/AdminAnnouncementsPage.jsx";
+import { AdminAnnouncementFormPage } from "./pages/admin/AdminAnnouncementFormPage.jsx";
+import { AdminMembersPage } from "./pages/admin/AdminMembersPage.jsx";
+import { AdminEmailsPage } from "./pages/admin/AdminEmailsPage.jsx";
 
 export function App() {
   return (
@@ -30,8 +39,12 @@ export function App() {
         <Route path="gallery" element={<GalleryPage />} />
         <Route path="events" element={<EventsPage />} />
         <Route path="events/:id" element={<EventDetailsPage />} />
+        <Route path="news" element={<NewsPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+        <Route path="forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="reset-password" element={<ResetPasswordPage />} />
+        <Route path="unsubscribe" element={<UnsubscribePage />} />
         {/* Join: public page (it asks visitors to create an account first). */}
         <Route path="join" element={<JoinPage />} />
         <Route path="apply" element={<Navigate to="/join" replace />} />
@@ -39,6 +52,7 @@ export function App() {
         {/* Logged-in members */}
         <Route element={<RequireAuth />}>
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="account" element={<AccountPage />} />
         </Route>
 
         {/* Admins only */}
@@ -51,6 +65,11 @@ export function App() {
           <Route path="admin/positions/new" element={<AdminPositionPage />} />
           <Route path="admin/positions/:id" element={<AdminPositionPage />} />
           <Route path="admin/applications" element={<Navigate to="/admin/positions" replace />} />
+          <Route path="admin/announcements" element={<AdminAnnouncementsPage />} />
+          <Route path="admin/announcements/new" element={<AdminAnnouncementFormPage />} />
+          <Route path="admin/announcements/:id" element={<AdminAnnouncementFormPage />} />
+          <Route path="admin/members" element={<AdminMembersPage />} />
+          <Route path="admin/emails" element={<AdminEmailsPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

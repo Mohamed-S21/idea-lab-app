@@ -466,3 +466,47 @@ tbody tr:last-child td {
 .checkbox {
   font-weight: normal;
 }
+
+/* ---------- Phase 4: admin members and emails ---------- */
+
+/* Smaller buttons inside table rows. */
+.button-small {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.9rem;
+}
+
+td.button-row {
+  margin: 0;
+}
+
+/* A deactivated member: greyed out in the list. */
+.row-muted {
+  color: var(--color-muted);
+}
+
+/* Search box above a list: label, field and button on one line (wraps on phones). */
+.search-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.search-form input {
+  flex: 1 1 16rem;
+  padding: 0.5rem;
+  font: inherit;
+  border: 1px solid var(--color-primary);
+  border-radius: 4px;
+}
+
+/* The email as members will read it (plain text, line breaks kept). */
+.email-preview {
+  padding: 1rem;
+  font-family: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background-color: var(--color-bg);
+  border-radius: 4px;
+}

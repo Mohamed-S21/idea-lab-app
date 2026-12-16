@@ -69,6 +69,7 @@ export function LoginPage() {
         <button type="submit" className="button" disabled={sending}>
           {sending ? t("common.loading") : t("auth.loginButton")}
         </button>
+        <Link to="/forgot-password">{t("password.forgotLink")}</Link>
         <p className="form-note">{t("auth.sessionNote")}</p>
       </form>
       <p>

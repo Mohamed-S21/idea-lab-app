@@ -31,6 +31,10 @@ export function AdminHomePage() {
             <span className="stat-number">{stats.pendingApplications}</span>
             <span>{t("admin.pendingApplications")}</span>
           </li>
+          <li className="card stat">
+            <span className="stat-number">{stats.emailsLeft}</span>
+            <span>{t("admin.emailsLeft")}</span>
+          </li>
         </ul>
       )}
       <p className="button-row">
@@ -39,6 +43,15 @@ export function AdminHomePage() {
         </Link>
         <Link to="/admin/positions" className="button">
           {t("admin.manageRoles")}
+        </Link>
+        <Link to="/admin/members" className="button">
+          {t("admin.manageMembers")}
+        </Link>
+        <Link to="/admin/announcements" className="button">
+          {t("admin.manageNews")}
+        </Link>
+        <Link to="/admin/emails" className="button">
+          {t("admin.sendEmails")}
         </Link>
       </p>
     </div>

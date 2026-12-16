@@ -9,6 +9,7 @@ import { api } from "../api/client.js";
 const PUBLIC_LINKS = [
   { to: "/", label: "nav.home" },
   { to: "/events", label: "nav.events" },
+  { to: "/news", label: "nav.news" },
   { to: "/join", label: "nav.join" },
   { to: "/about", label: "nav.about" },
   { to: "/team", label: "nav.team" },
