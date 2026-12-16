@@ -37,7 +37,19 @@ export const env = {
   // Measured online: Vercel -> Render's Cloudflare -> Render's internal proxy -> Express = 4.
   // On my computer the Vite proxy adds no X-Forwarded-For header, so 1 is fine.
   trustProxyHops: number("TRUST_PROXY_HOPS", isProduction ? 4 : 1),
+
+  // Emails: "console" prints them in the terminal (my computer), "resend" really sends them.
+  emailMode: process.env.EMAIL_MODE === "resend" ? "resend" : "console",
+  resendApiKey: process.env.RESEND_API_KEY || "",
+  emailFrom: process.env.EMAIL_FROM || "DAUST IDEA LAB <onboarding@resend.dev>",
+  // Resend free plan: 100 emails a day. Some are kept for password resets.
+  emailDailyLimit: number("EMAIL_DAILY_LIMIT", 100),
+  emailReservedForReset: number("EMAIL_RESERVED_FOR_RESET", 10),
 };
+
+if (env.emailMode === "resend" && !env.resendApiKey) {
+  throw new Error("EMAIL_MODE=resend needs RESEND_API_KEY.");
+}
 
 // A short or default secret would make the cookie signature easy to guess.
 if (env.sessionSecret.length < 32) {

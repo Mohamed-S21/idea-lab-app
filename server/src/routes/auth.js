@@ -1,6 +1,5 @@
 // Accounts: register, log in, log out, who am I.
 import { Router } from "express";
-import bcrypt from "bcryptjs";
 import { prisma } from "../db/prisma.js";
 import { requireAuth } from "../middleware/auth.js";
 import { loginLimiter, registerLimiter } from "../middleware/rateLimits.js";
@@ -10,15 +9,10 @@ import { AppError } from "../utils/AppError.js";
 import { createValidator } from "../utils/validation.js";
 import { toPublicUser } from "../utils/users.js";
 import { readProfileInput } from "../utils/profile.js";
+import { hashPassword, checkPassword, DUMMY_HASH } from "../utils/passwords.js";
+import { isValidUnsubscribeSignature } from "../utils/tokens.js";
 
 export const authRouter = Router();
-
-// Cost 12 = about 0.2 s per hash: fast for one login, slow for a password-guessing robot.
-const BCRYPT_COST = 12;
-
-// Used when the email does not exist, so a wrong email and a wrong password
-// take the same time (an attacker cannot learn which emails have an account).
-const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", BCRYPT_COST);
 
 function readLanguage(value) {
   return value === "FR" ? "FR" : "EN";
@@ -43,7 +37,7 @@ authRouter.post("/register", registerLimiter, async (req, res) => {
     });
   }
 
-  const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
+  const passwordHash = await hashPassword(password);
   let user;
   try {
     user = await prisma.user.create({
@@ -71,7 +65,7 @@ authRouter.post("/login", loginLimiter, async (req, res) => {
   check.done();
 
   const user = await prisma.user.findUnique({ where: { email } });
-  const passwordOk = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);
+  const passwordOk = await checkPassword(password, user ? user.passwordHash : DUMMY_HASH);
 
   // Same message for "unknown email" and "wrong password".
   if (!user || !passwordOk) {
@@ -114,4 +108,26 @@ authRouter.put("/me/language", requireAuth, async (req, res) => {
 
   const user = await prisma.user.update({ where: { id: req.user.id }, data: { language } });
   res.json({ user: toPublicUser(user) });
+});
+
+// PUT /api/auth/me/email-preferences -> { emailOptOut: true } stops the group emails.
+authRouter.put("/me/email-preferences", requireAuth, async (req, res) => {
+  const check = createValidator(req.body);
+  const emailOptOut = check.boolean("emailOptOut");
+  check.done();
+
+  const user = await prisma.user.update({ where: { id: req.user.id }, data: { emailOptOut } });
+  res.json({ user: toPublicUser(user) });
+});
+
+// POST /api/auth/unsubscribe { userId, signature } -> from the link at the bottom
+// of a group email. No login needed: the signature proves the link is ours.
+// A POST (not a simple GET link) because some mail apps open links by themselves.
+authRouter.post("/unsubscribe", async (req, res) => {
+  const userId = Number(req.body?.userId);
+  if (!Number.isInteger(userId) || userId <= 0 || !isValidUnsubscribeSignature(userId, req.body?.signature)) {
+    throw new AppError(400, "INVALID_LINK", "This link is invalid.");
+  }
+  await prisma.user.updateMany({ where: { id: userId }, data: { emailOptOut: true } });
+  res.json({ ok: true });
 });

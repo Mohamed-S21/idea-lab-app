@@ -21,6 +21,7 @@ export function toPublicUser(user) {
     semester: user.semester,
     interest: user.interest,
     showOnSite: user.showOnSite,
+    emailOptOut: user.emailOptOut,
     createdAt: user.createdAt,
   };
 }

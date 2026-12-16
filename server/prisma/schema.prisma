@@ -48,6 +48,16 @@ enum ApplicationStatus {
   REJECTED
 }
 
+enum EmailKind {
+  PASSWORD_RESET
+  GROUP
+}
+
+enum EmailStatus {
+  SENT
+  FAILED
+}
+
 // A person with an account. The member code (IDL-0001) is computed from the id.
 model User {
   id           Int      @id @default(autoincrement())
@@ -66,6 +76,8 @@ model User {
   interest     String   @default("")
   // The member agrees to appear on the public Team page.
   showOnSite   Boolean  @default(false)
+  // The member clicked "unsubscribe": no more group emails (password resets still arrive).
+  emailOptOut  Boolean  @default(false)
   // Demo accounts (npm run db:seed:demo). npm run db:demo:clear deletes them and all their data.
   isDemo       Boolean  @default(false)
   createdAt    DateTime @default(now())
@@ -76,6 +88,9 @@ model User {
   applications         Application[]  @relation("ApplicationOwner")
   reviewedApplications Application[]  @relation("ApplicationReviewer")
   heldPositions        Position[]
+  resetTokens          PasswordResetToken[]
+  announcements        Announcement[]
+  sentEmails           EmailLog[]
 }
 
 // One row per login session (used by our express-session store).
@@ -173,4 +188,59 @@ model Application {
 
   @@unique([positionId, userId])
   @@index([status])
+}
+
+// A "forgot password" link. We store only the SHA-256 hash of the token:
+// someone who reads the database cannot use the links.
+// Valid 30 minutes, used once (usedAt).
+model PasswordResetToken {
+  id        Int       @id @default(autoincrement())
+  userId    Int
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// News written by the admin, in English and French.
+// publishedAt empty = draft. isPublic false = only logged-in members see it.
+model Announcement {
+  id          Int       @id @default(autoincrement())
+  titleEn     String    @default("")
+  titleFr     String    @default("")
+  bodyEn      String    @default("")
+  bodyFr      String    @default("")
+  isPublic    Boolean   @default(true)
+  publishedAt DateTime?
+  createdById Int?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  createdBy User? @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([publishedAt])
+}
+
+// One row per sending (a reset email, or a group email to many members).
+// Used for the admin's log and to count the emails sent today (free limit: 100 a day).
+// mode = "console" or "resend": only real sendings count against the Resend limit.
+model EmailLog {
+  id             Int         @id @default(autoincrement())
+  kind           EmailKind
+  mode           String
+  subject        String
+  audience       String      @default("")
+  recipientCount Int
+  status         EmailStatus
+  errorMessage   String      @default("")
+  sentById       Int?
+  createdAt      DateTime    @default(now())
+
+  sentBy User? @relation(fields: [sentById], references: [id], onDelete: SetNull)
+
+  @@index([mode, createdAt])
 }

@@ -3,6 +3,7 @@ import { Router } from "express";
 import { prisma } from "../db/prisma.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { authRouter } from "./auth.js";
+import { passwordRouter } from "./password.js";
 import { eventsRouter } from "./events.js";
 import { membersRouter } from "./members.js";
 import { positionsRouter } from "./positions.js";
@@ -22,6 +23,7 @@ apiRouter.get("/health", async (req, res) => {
 
 // Public (some routes inside need a login, see each router).
 apiRouter.use("/auth", authRouter);
+apiRouter.use("/auth", passwordRouter);
 apiRouter.use("/events", eventsRouter);
 apiRouter.use("/members", membersRouter);
 apiRouter.use("/positions", positionsRouter);

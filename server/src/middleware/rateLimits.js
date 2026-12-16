@@ -55,9 +55,15 @@ export const loginLimiter = [
 // but it still stops a robot that creates thousands of fake accounts.
 export const registerLimiter = limiter(100, ipKey, { windowMs: ONE_HOUR });
 
-// Forgot password: per IP, and per email so nobody can flood one inbox
-// (and our 100 emails a day) with reset emails.
+// Forgot password, per 15 minutes:
+// - per email: 3, so nobody can flood one inbox with reset emails;
+// - per IP: 20, enough for the shared campus Wi-Fi, but a robot cannot
+//   use up our 100 emails a day (and unknown emails send nothing).
 export const forgotPasswordLimiter = [
-  limiter(5, ipKey),
+  limiter(20, ipKey),
   limiter(3, (req) => `email:${emailOf(req)}`),
 ];
+
+// Change password: 10 wrong "current password" per account in 15 minutes,
+// so a stolen session cannot be used to guess the password.
+export const changePasswordLimiter = limiter(10, (req) => `user:${req.user?.id}`, { onlyFailures: true });
