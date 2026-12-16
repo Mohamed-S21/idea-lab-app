@@ -1,40 +1,36 @@
-// The club team. Honest content: only the president is known, the other roles are open.
-// (Phase 5 moves this list to the CMS so the admin can edit it.)
+// Our members: accepted members who chose to appear (GET /api/members).
+// Privacy: first name + initial of the last name only, never the email.
 import { Link } from "react-router";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
-
-const OPEN_ROLES = ["vicePresident", "secretary", "treasurer", "communications"];
+import { useApi } from "../../hooks/useApi.js";
+import { ErrorMessage } from "../../components/ErrorMessage.jsx";
 
 export function TeamPage() {
   const { t } = useLanguage();
+  const { data, error, loading } = useApi("/members");
+  const members = data?.members ?? [];
 
   return (
     <div className="container page">
       <h1>{t("team.title")}</h1>
       <p>{t("team.intro")}</p>
+      <ErrorMessage error={error} />
+      {loading && <p>{t("common.loading")}</p>}
+      {data && members.length === 0 && <p>{t("team.empty")}</p>}
 
-      <ul className="card-grid plain-list">
-        <li className="card team-card">
-          <img src="/images/president.jpg" alt="" width="480" height="600" className="team-photo" />
-          <h2 className="team-role">{t("team.president")}</h2>
-          <p className="team-name">Mohamed Saly SARR ({t("team.founder")})</p>
-        </li>
-        {OPEN_ROLES.map((role) => (
-          <li key={role} className="card team-card team-card-open">
-            <div className="team-photo placeholder" aria-hidden="true">
-              ?
-            </div>
-            <h2 className="team-role">{t(`team.${role}`)}</h2>
-            <p className="team-name">{t("team.open")}</p>
+      <ul className="card-grid">
+        {members.map((member) => (
+          <li key={member.id} className="card member-card">
+            <p className="member-name">{member.name}</p>
+            <p>{t(`apply.programs.${member.program}`)}</p>
+            <span className="tag">{t(`apply.interests.${member.interest}`)}</span>
           </li>
         ))}
       </ul>
 
-      <p>
-        <Link to="/apply" className="button button-primary">
-          {t("team.apply")}
-        </Link>
-      </p>
+      <Link to="/about" className="button button-secondary">
+        {t("team.rolesLink")}
+      </Link>
     </div>
   );
 }

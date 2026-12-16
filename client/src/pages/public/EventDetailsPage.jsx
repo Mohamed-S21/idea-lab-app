@@ -35,13 +35,13 @@ export function EventDetailsPage() {
 
   return (
     <div className="container page">
-      <div className="badges">
-        <Badge tone="primary">{t(`events.types.${event.type}`)}</Badge>
+      <div className="tags">
+        <span className="tag">{t(`events.types.${event.type}`)}</span>
         {event.status === "CANCELLED" && <Badge tone="danger">{t("events.cancelled")}</Badge>}
       </div>
       <h1>{pick(event.titleEn, event.titleFr)}</h1>
 
-      <div className="details-layout">
+      <div className="two-columns">
         <div>
           <dl className="facts">
             <dt>{t("events.when")}</dt>

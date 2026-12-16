@@ -9,7 +9,7 @@ import { ErrorMessage } from "../../components/ErrorMessage.jsx";
 import { Badge, STATUS_TONES } from "../../components/Badge.jsx";
 import { fromLocalInputValue, toLocalInputValue } from "../../utils/dates.js";
 
-const TYPES = ["WORKSHOP", "HACKATHON", "TALK", "MEETUP", "COMPETITION", "OTHER"];
+const TYPES = ["WORKSHOP", "PITCH", "NETWORKING", "HACKATHON", "TALK", "MEETUP", "COMPETITION", "OTHER"];
 const STATUSES = ["DRAFT", "PUBLISHED", "CANCELLED"];
 
 const EMPTY_FORM = {
@@ -166,7 +166,7 @@ export function AdminEventFormPage() {
         </div>
 
         <div className="button-row">
-          <button type="submit" className="button button-primary" disabled={sending}>
+          <button type="submit" className="button" disabled={sending}>
             {isNew ? t("admin.eventForm.create") : t("common.save")}
           </button>
           {!isNew && form.status === "DRAFT" && registrations.length === 0 && (
@@ -178,7 +178,7 @@ export function AdminEventFormPage() {
       </form>
 
       {!isNew && (
-        <section className="section-tight">
+        <section className="section">
           <h2>
             {t("admin.registrationsTitle")} ({registrations.length})
           </h2>

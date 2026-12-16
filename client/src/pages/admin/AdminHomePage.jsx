@@ -34,10 +34,10 @@ export function AdminHomePage() {
         </ul>
       )}
       <p className="button-row">
-        <Link to="/admin/events" className="button button-primary">
+        <Link to="/admin/events" className="button">
           {t("admin.manageEvents")}
         </Link>
-        <Link to="/admin/applications" className="button button-primary">
+        <Link to="/admin/applications" className="button">
           {t("admin.manageApplications")}
         </Link>
       </p>

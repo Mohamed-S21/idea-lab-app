@@ -86,12 +86,12 @@ export function RegisterPage() {
           onChange={handleChange}
           error={fieldErrors.password}
         />
-        <button type="submit" className="button button-primary" disabled={sending}>
+        <button type="submit" className="button" disabled={sending}>
           {sending ? t("common.loading") : t("auth.registerButton")}
         </button>
       </form>
       <p>
-        {t("auth.haveAccount")} <Link to="/login">{t("nav.login")}</Link>
+        {t("auth.haveAccount")} <Link to={`/login${searchParams.get("next") ? `?next=${encodeURIComponent(next)}` : ""}`}>{t("nav.login")}</Link>
       </p>
     </div>
   );

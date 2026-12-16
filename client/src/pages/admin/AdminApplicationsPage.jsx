@@ -7,6 +7,7 @@ import { useApi } from "../../hooks/useApi.js";
 import { Badge, STATUS_TONES } from "../../components/Badge.jsx";
 import { ErrorMessage } from "../../components/ErrorMessage.jsx";
 import { formatDate } from "../../utils/dates.js";
+import { semesterLabel } from "../../utils/semesters.js";
 
 const FILTERS = ["PENDING", "ACCEPTED", "REJECTED", ""];
 
@@ -41,7 +42,7 @@ export function AdminApplicationsPage() {
           <button
             key={value || "all"}
             type="button"
-            className={filter === value ? "button button-primary" : "button button-light-outline"}
+            className="filter-button"
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
           >
@@ -72,9 +73,9 @@ export function AdminApplicationsPage() {
             </p>
             <dl className="facts">
               <dt>{t("apply.program")}</dt>
-              <dd>{application.program}</dd>
-              <dt>{t("apply.studyYear")}</dt>
-              <dd>{application.studyYear ? t("apply.year", { n: application.studyYear }) : "—"}</dd>
+              <dd>{application.program ? t(`apply.programs.${application.program}`) : "—"}</dd>
+              <dt>{t("apply.semester")}</dt>
+              <dd>{application.semester ? semesterLabel(application.semester, t) : "—"}</dd>
               <dt>{t("apply.interest")}</dt>
               <dd>{application.interest ? t(`apply.interests.${application.interest}`) : "—"}</dd>
               <dt>{t("apply.motivation")}</dt>
@@ -88,7 +89,7 @@ export function AdminApplicationsPage() {
             </dl>
             <div className="button-row">
               {application.status !== "ACCEPTED" && (
-                <button type="button" className="button button-primary" onClick={() => decide(application.id, "ACCEPTED")}>
+                <button type="button" className="button" onClick={() => decide(application.id, "ACCEPTED")}>
                   {t("admin.applications.accept")}
                 </button>
               )}

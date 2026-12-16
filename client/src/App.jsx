@@ -1,5 +1,5 @@
 // All the pages of the app and who may see them.
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 import { Layout } from "./components/Layout.jsx";
 import { RequireAdmin, RequireAuth } from "./auth/RouteGuards.jsx";
 import { HomePage } from "./pages/public/HomePage.jsx";
@@ -12,7 +12,7 @@ import { NotFoundPage } from "./pages/public/NotFoundPage.jsx";
 import { LoginPage } from "./pages/account/LoginPage.jsx";
 import { RegisterPage } from "./pages/account/RegisterPage.jsx";
 import { DashboardPage } from "./pages/member/DashboardPage.jsx";
-import { ApplyPage } from "./pages/member/ApplyPage.jsx";
+import { JoinPage } from "./pages/member/JoinPage.jsx";
 import { AdminHomePage } from "./pages/admin/AdminHomePage.jsx";
 import { AdminEventsPage } from "./pages/admin/AdminEventsPage.jsx";
 import { AdminEventFormPage } from "./pages/admin/AdminEventFormPage.jsx";
@@ -31,11 +31,13 @@ export function App() {
         <Route path="events/:id" element={<EventDetailsPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
+        {/* Join: public page (it asks visitors to create an account first). */}
+        <Route path="join" element={<JoinPage />} />
+        <Route path="apply" element={<Navigate to="/join" replace />} />
 
         {/* Logged-in members */}
         <Route element={<RequireAuth />}>
           <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="apply" element={<ApplyPage />} />
         </Route>
 
         {/* Admins only */}

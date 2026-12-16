@@ -1,6 +1,8 @@
 // Member space: member code, next event, my registrations, my application.
 // (Later phases add teams, documents, announcements and the checklist.)
+import { useState } from "react";
 import { Link } from "react-router";
+import { api } from "../../api/client.js";
 import { useAuth } from "../../auth/AuthContext.jsx";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";
@@ -8,6 +10,42 @@ import { formatDate } from "../../utils/dates.js";
 import { Badge, STATUS_TONES } from "../../components/Badge.jsx";
 import { EventCard } from "../../components/EventCard.jsx";
 import { ErrorMessage } from "../../components/ErrorMessage.jsx";
+
+// An accepted member chooses to appear (or not) on the public Team page.
+// The server saves the choice; nobody appears there without ticking this box.
+function ShowOnSiteToggle() {
+  const { user, setUser } = useAuth();
+  const { t } = useLanguage();
+  const [error, setError] = useState(null);
+  const [saving, setSaving] = useState(false);
+
+  async function handleChange(event) {
+    setSaving(true);
+    setError(null);
+    try {
+      const data = await api("/auth/me/show-on-site", {
+        method: "PUT",
+        body: { showOnSite: event.target.checked },
+      });
+      setUser(data.user);
+    } catch (apiError) {
+      setError(apiError);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="field">
+      <label className="checkbox">
+        <input type="checkbox" checked={user.showOnSite} onChange={handleChange} disabled={saving} />
+        {t("dashboard.showOnSite")}
+      </label>
+      <p className="field-hint">{t("dashboard.showOnSiteHint")}</p>
+      <ErrorMessage error={error} />
+    </div>
+  );
+}
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -19,7 +57,7 @@ export function DashboardPage() {
   return (
     <div className="container page">
       <h1>{t("dashboard.title", { name: user.firstName })}</h1>
-      <div className="card member-card">
+      <div className="card code-card">
         <p className="label">{t("dashboard.memberCode")}</p>
         <p className="member-code">{user.memberCode}</p>
       </div>
@@ -28,7 +66,7 @@ export function DashboardPage() {
       {loading && !data && <p>{t("common.loading")}</p>}
 
       {data && (
-        <div className="dashboard-grid">
+        <div className="two-columns">
           <section className="dashboard-main">
             <h2>{t("dashboard.nextEvent")}</h2>
             {data.nextEvent ? (
@@ -75,11 +113,12 @@ export function DashboardPage() {
                     date: formatDate(data.application.createdAt, language),
                   })}
                 </p>
+                {data.application.status === "ACCEPTED" && <ShowOnSiteToggle />}
               </>
             ) : (
               <>
                 <p>{t("dashboard.noApplication")}</p>
-                <Link to="/apply" className="button button-primary">
+                <Link to="/join" className="button">
                   {t("dashboard.applyNow")}
                 </Link>
               </>

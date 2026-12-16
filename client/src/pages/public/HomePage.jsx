@@ -1,81 +1,97 @@
-// Home page: who we are, how a session works, the next events.
-// (Phase 5 lets the admin edit these texts and the banner picture.)
+// Home page, built like my midterm home page, with live data from the API:
+// the real first meetup, the next activities and the number of accepted members.
 import { Link } from "react-router";
-import { useAuth } from "../../auth/AuthContext.jsx";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { useApi } from "../../hooks/useApi.js";
 import { EventCard } from "../../components/EventCard.jsx";
+import { MYDAUST_URL } from "../../constants.js";
 
 export function HomePage() {
-  const { user } = useAuth();
   const { t } = useLanguage();
-  const { data } = useApi("/events");
+  const events = useApi("/events");
+  const members = useApi("/members");
 
-  // The next 3 events that are not over and not cancelled.
-  const nextEvents = (data?.events ?? [])
-    .filter((event) => !event.isPast && event.status === "PUBLISHED")
-    .slice(0, 3);
+  const upcoming = (events.data?.events ?? []).filter(
+    (event) => !event.isPast && event.status === "PUBLISHED",
+  );
 
   return (
-    <>
-      <section className="hero">
-        <div className="container hero-inner">
-          <div className="hero-text">
-            <h1>{t("home.title")}</h1>
-            <p className="hero-intro">{t("home.intro")}</p>
-            <p className="hero-note">{t("home.firstMeetup")}</p>
-            <p className="button-row">
-              {user ? (
-                <Link to="/dashboard" className="button button-accent">
-                  {t("home.ctaDashboard")}
-                </Link>
-              ) : (
-                <Link to="/register" className="button button-accent">
-                  {t("home.ctaJoin")}
-                </Link>
-              )}
-              <Link to="/events" className="button button-ghost">
-                {t("home.ctaEvents")}
-              </Link>
-            </p>
+    <div className="container page">
+      {/* Intro: text on the left, the square logo on the right. */}
+      <section className="two-columns intro">
+        <div>
+          <h1>{t("common.appName")}</h1>
+          <p className="tagline">{t("home.tagline")}</p>
+          <p>{t("home.relaunch")}</p>
+          <div className="button-row">
+            <Link to="/join" className="button">
+              {t("home.joinClub")}
+            </Link>
+            {/* External link: new tab, and rel="noopener" so the other site cannot control ours. */}
+            <a
+              href={MYDAUST_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="button button-secondary"
+              aria-label={t("common.myDaustLabel")}
+            >
+              {t("common.myDaust")}
+            </a>
           </div>
-          <img className="hero-image" src="/images/campus.jpg" alt="" width="1200" height="900" />
         </div>
+        <img src="/images/logo-square.png" alt="" width="640" height="640" />
       </section>
 
       <section className="section">
-        <div className="container">
-          <h2>{t("home.howTitle")}</h2>
-          <p>{t("home.howIntro")}</p>
-          {/* An ordered list: the steps happen in this order. */}
-          <ol className="steps">
-            {[1, 2, 3].map((n) => (
-              <li key={n} className="card step">
-                <span className="step-label">{t("home.stepLabel", { n })}</span>
-                <p>{t(`home.step${n}`)}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
+        <h2>{t("home.whatTitle")}</h2>
+        <p>{t("home.what1")}</p>
+        <p>{t("home.what2")}</p>
       </section>
 
-      <section className="section section-white">
-        <div className="container">
-          <h2>{t("home.nextEvents")}</h2>
-          {nextEvents.length === 0 ? (
-            <p>{t("home.noEvents")}</p>
-          ) : (
-            <div className="card-grid">
-              {nextEvents.map((event) => (
-                <EventCard key={event.id} event={event} />
-              ))}
-            </div>
-          )}
-          <p>
-            <Link to="/events">{t("home.allEvents")} →</Link>
-          </p>
-        </div>
+      <section className="section">
+        <h2>{t("home.howTitle")}</h2>
+        <p>{t("home.howIntro")}</p>
+        {/* An ordered list: the steps happen in this order. */}
+        <ol className="steps">
+          {[1, 2, 3].map((n) => (
+            <li key={n} className="card">
+              <h3>{t("home.stepLabel", { n })}</h3>
+              <p>{t(`home.step${n}`)}</p>
+            </li>
+          ))}
+        </ol>
       </section>
-    </>
+
+      <section className="section card callout">
+        <h2>{t("home.meetupTitle")}</h2>
+        <p>{t("home.meetupText")}</p>
+        {/* Real numbers, counted in the database. */}
+        {members.data && events.data && (
+          <ul className="stat-grid">
+            <li>
+              <span className="stat-number">{members.data.acceptedCount}</span>
+              {t("home.acceptedMembers")}
+            </li>
+            <li>
+              <span className="stat-number">{upcoming.length}</span>
+              {t("home.activities")}
+            </li>
+          </ul>
+        )}
+      </section>
+
+      <section className="section">
+        <h2>{t("home.nextTitle")}</h2>
+        <p>{t("home.nextText")}</p>
+        <div className="card-grid">
+          {upcoming.slice(0, 3).map((event) => (
+            <EventCard key={event.id} event={event} />
+          ))}
+        </div>
+        <Link to="/events" className="button button-secondary">
+          {t("home.allEvents")}
+        </Link>
+      </section>
+    </div>
   );
 }

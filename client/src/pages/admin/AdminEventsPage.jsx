@@ -18,7 +18,7 @@ export function AdminEventsPage() {
       </p>
       <div className="page-head">
         <h1>{t("admin.events")}</h1>
-        <Link to="/admin/events/new" className="button button-primary">
+        <Link to="/admin/events/new" className="button">
           + {t("admin.newEvent")}
         </Link>
       </div>

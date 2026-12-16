@@ -66,7 +66,7 @@ export function LoginPage() {
           onChange={handleChange}
           error={fieldErrors.password}
         />
-        <button type="submit" className="button button-primary" disabled={sending}>
+        <button type="submit" className="button" disabled={sending}>
           {sending ? t("common.loading") : t("auth.loginButton")}
         </button>
         <p className="form-note">{t("auth.sessionNote")}</p>
