@@ -10,6 +10,8 @@ import { positionsRouter } from "./positions.js";
 import { announcementsRouter } from "./announcements.js";
 import { galleryRouter } from "./gallery.js";
 import { contentRouter } from "./content.js";
+import { eventSpaceRouter } from "./eventSpace.js";
+import { documentsRouter, eventDocumentsRouter } from "./documents.js";
 import { dashboardRouter } from "./dashboard.js";
 import { adminOverviewRouter } from "./admin/overview.js";
 import { adminEventsRouter } from "./admin/events.js";
@@ -20,6 +22,7 @@ import { adminMembersRouter } from "./admin/members.js";
 import { adminEmailsRouter } from "./admin/emails.js";
 import { adminGalleryRouter } from "./admin/gallery.js";
 import { adminContentRouter } from "./admin/content.js";
+import { adminEventToolsRouter } from "./admin/eventTools.js";
 
 export const apiRouter = Router();
 
@@ -33,6 +36,10 @@ apiRouter.get("/health", async (req, res) => {
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/auth", passwordRouter);
 apiRouter.use("/events", eventsRouter);
+// Checklist, team and documents of an event (each route checks the login).
+apiRouter.use("/events", eventSpaceRouter);
+apiRouter.use("/events", eventDocumentsRouter);
+apiRouter.use("/documents", documentsRouter);
 apiRouter.use("/members", membersRouter);
 apiRouter.use("/positions", positionsRouter);
 apiRouter.use("/announcements", announcementsRouter);
@@ -47,6 +54,7 @@ const adminRouter = Router();
 adminRouter.use(requireRole("ADMIN"));
 adminRouter.use("/overview", adminOverviewRouter);
 adminRouter.use("/events", adminEventsRouter);
+adminRouter.use("/events", adminEventToolsRouter);
 adminRouter.use("/positions", adminPositionsRouter);
 adminRouter.use("/applications", adminApplicationsRouter);
 adminRouter.use("/announcements", adminAnnouncementsRouter);

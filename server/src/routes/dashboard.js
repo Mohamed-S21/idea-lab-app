@@ -37,6 +37,17 @@ dashboardRouter.get("/", async (req, res) => {
     myEvents.find((e) => e.myStatus === "REGISTERED" && e.status === "PUBLISHED" && !e.isPast) ??
     null;
 
+  // For the next event: my checklist progress and my team.
+  if (nextEvent) {
+    const [total, done, team] = await Promise.all([
+      prisma.checklistItem.count({ where: { eventId: nextEvent.id } }),
+      prisma.checklistCheck.count({ where: { userId: req.user.id, item: { eventId: nextEvent.id } } }),
+      prisma.team.findFirst({ where: { eventId: nextEvent.id, members: { some: { userId: req.user.id } } }, select: { name: true } }),
+    ]);
+    nextEvent.checklist = { done, total };
+    nextEvent.teamName = team?.name ?? null;
+  }
+
   res.json({
     nextEvent,
     upcoming: myEvents.filter((e) => !e.isPast),
