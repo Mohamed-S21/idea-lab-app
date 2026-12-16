@@ -21,6 +21,8 @@ enum Language {
 
 enum EventType {
   WORKSHOP
+  PITCH
+  NETWORKING
   HACKATHON
   TALK
   MEETUP
@@ -56,6 +58,10 @@ model User {
   role         Role     @default(MEMBER)
   isActive     Boolean  @default(true)
   language     Language @default(EN)
+  // The member agrees to appear on the public Team page (only if accepted in the club).
+  showOnSite   Boolean  @default(false)
+  // Demo accounts (npm run db:seed:demo). npm run db:demo:clear deletes them and all their data.
+  isDemo       Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -121,12 +127,14 @@ model Registration {
 }
 
 // A request to join the club. One per user (userId is unique).
-// interest: ENTREPRENEURSHIP, TECH, DESIGN or COMMUNICATION (checked by the server).
+// program: COMPUTER_SCIENCE, MECHANICAL_ENGINEERING, ELECTRICAL_ENGINEERING or PETROLEUM_GEOLOGY.
+// semester: S1 to S9, or GRADUATE.
+// interest: ENTREPRENEURSHIP, TECH, DESIGN or COMMUNICATION (all checked by the server).
 model Application {
   id           Int               @id @default(autoincrement())
   userId       Int               @unique
   program      String            @default("")
-  studyYear    Int?
+  semester     String            @default("")
   interest     String            @default("")
   motivation   String
   skills       String            @default("")

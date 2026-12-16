@@ -15,7 +15,7 @@ function toAdminApplication(application) {
   return {
     id: application.id,
     program: application.program,
-    studyYear: application.studyYear,
+    semester: application.semester,
     interest: application.interest,
     motivation: application.motivation,
     skills: application.skills,

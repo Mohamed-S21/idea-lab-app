@@ -97,6 +97,16 @@ authRouter.get("/me", (req, res) => {
   res.json({ user: req.user ? toPublicUser(req.user) : null });
 });
 
+// PUT /api/auth/me/show-on-site -> the member agrees (or not) to appear on the Team page.
+authRouter.put("/me/show-on-site", requireAuth, async (req, res) => {
+  const check = createValidator(req.body);
+  const showOnSite = check.boolean("showOnSite");
+  check.done();
+
+  const user = await prisma.user.update({ where: { id: req.user.id }, data: { showOnSite } });
+  res.json({ user: toPublicUser(user) });
+});
+
 // PUT /api/auth/me/language -> saves the EN/FR choice of a logged-in user.
 authRouter.put("/me/language", requireAuth, async (req, res) => {
   const check = createValidator(req.body);

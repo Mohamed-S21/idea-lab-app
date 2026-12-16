@@ -17,6 +17,7 @@ export function toPublicUser(user) {
     role: user.role,
     language: user.language,
     isActive: user.isActive,
+    showOnSite: user.showOnSite,
     createdAt: user.createdAt,
   };
 }

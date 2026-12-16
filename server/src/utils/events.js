@@ -2,7 +2,7 @@
 // and building the JSON we send to React.
 import { createValidator } from "./validation.js";
 
-export const EVENT_TYPES = ["WORKSHOP", "HACKATHON", "TALK", "MEETUP", "COMPETITION", "OTHER"];
+export const EVENT_TYPES = ["WORKSHOP", "PITCH", "NETWORKING", "HACKATHON", "TALK", "MEETUP", "COMPETITION", "OTHER"];
 export const EVENT_STATUSES = ["DRAFT", "PUBLISHED", "CANCELLED"];
 
 // An event is over when its end (or its start) is in the past.
