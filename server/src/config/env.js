@@ -32,6 +32,11 @@ export const env = {
 
   sessionSecret: required("SESSION_SECRET"),
   sessionMinutes: number("SESSION_MINUTES", 120),
+
+  // How many proxies stand between the visitor and Express.
+  // Measured online: Vercel -> Render's Cloudflare -> Render's internal proxy -> Express = 4.
+  // On my computer the Vite proxy adds no X-Forwarded-For header, so 1 is fine.
+  trustProxyHops: number("TRUST_PROXY_HOPS", isProduction ? 4 : 1),
 };
 
 // A short or default secret would make the cookie signature easy to guess.

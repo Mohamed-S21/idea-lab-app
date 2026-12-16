@@ -10,9 +10,12 @@ import { apiRouter } from "./routes/index.js";
 
 export const app = express();
 
-// In production the request passes through Vercel and Render's proxy.
-// This tells Express to trust the proxy, so it sees HTTPS and sends the "secure" cookie.
-app.set("trust proxy", 1);
+// In production the request passes through several proxies (Vercel, then Render).
+// Each proxy adds the address it received the request from to X-Forwarded-For.
+// Trusting exactly that many hops gives Express:
+// - the real visitor IP in req.ip (used by the rate limits),
+// - HTTPS in req.protocol, so the "secure" cookie is sent.
+app.set("trust proxy", env.trustProxyHops);
 app.disable("x-powered-by"); // do not advertise that we use Express
 
 // In development React normally calls through the Vite proxy (same origin).

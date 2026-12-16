@@ -35,19 +35,25 @@ function limiter(limit, keyGenerator, { onlyFailures = false, windowMs = FIFTEEN
   });
 }
 
+// On campus, all students on the DAUST Wi-Fi share ONE public IP address.
+// So the limits per IP are high enough for an event day (dozens of people),
+// and the strict limits are per account.
+
 // Login, three limits that count only FAILED attempts:
-// - per IP: one machine trying many accounts;
+// - per IP: one network trying many accounts (high: the campus shares one IP);
 // - per IP + email: one machine trying one account (low limit);
 // - per email alone: many machines trying one account. This limit is high
 //   (50 per hour) on purpose: a low one would let anyone block YOUR login
 //   just by typing your email with wrong passwords.
 export const loginLimiter = [
-  limiter(30, ipKey, { onlyFailures: true }),
+  limiter(100, ipKey, { onlyFailures: true }),
   limiter(10, (req) => `${ipKey(req)}|${emailOf(req)}`, { onlyFailures: true }),
   limiter(50, (req) => `email:${emailOf(req)}`, { onlyFailures: true, windowMs: ONE_HOUR }),
 ];
 
-export const registerLimiter = limiter(5, ipKey);
+// 100 new accounts per hour from one IP: enough for a whole event on the campus Wi-Fi,
+// but it still stops a robot that creates thousands of fake accounts.
+export const registerLimiter = limiter(100, ipKey, { windowMs: ONE_HOUR });
 
 // Forgot password: per IP, and per email so nobody can flood one inbox
 // (and our 100 emails a day) with reset emails.

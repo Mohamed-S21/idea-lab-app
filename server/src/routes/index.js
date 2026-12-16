@@ -4,6 +4,7 @@ import { prisma } from "../db/prisma.js";
 import { requireAuth, requireRole } from "../middleware/auth.js";
 import { authRouter } from "./auth.js";
 import { eventsRouter } from "./events.js";
+import { membersRouter } from "./members.js";
 import { applicationsRouter } from "./applications.js";
 import { dashboardRouter } from "./dashboard.js";
 import { adminOverviewRouter } from "./admin/overview.js";
@@ -19,14 +20,9 @@ apiRouter.get("/health", async (req, res) => {
 });
 
 // Public (some routes inside need a login, see each router).
-// TEMPORARY (phase 3): shows which IP Express sees behind Vercel and Render,
-// to choose the right "trust proxy" value. Only your own request is shown. To be removed.
-apiRouter.get("/debug/ip", (req, res) => {
-  res.json({ ip: req.ip, forwardedFor: req.headers["x-forwarded-for"] ?? null, protocol: req.protocol });
-});
-
 apiRouter.use("/auth", authRouter);
 apiRouter.use("/events", eventsRouter);
+apiRouter.use("/members", membersRouter);
 
 // Logged-in members only.
 apiRouter.use("/application", requireAuth, applicationsRouter);
