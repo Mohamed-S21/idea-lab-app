@@ -28,6 +28,7 @@ import { adminEventToolsRouter } from "./admin/eventTools.js";
 import { adminCheckInRouter } from "./admin/checkIn.js";
 import { adminFormsRouter } from "./admin/forms.js";
 import { adminQuizzesRouter } from "./admin/quizzes.js";
+import { adminStatsRouter } from "./admin/stats.js";
 
 export const apiRouter = Router();
 
@@ -71,5 +72,6 @@ adminRouter.use("/gallery", adminGalleryRouter);
 adminRouter.use("/content", adminContentRouter);
 adminRouter.use("/forms", adminFormsRouter);
 adminRouter.use("/quizzes", adminQuizzesRouter);
+adminRouter.use("/stats", adminStatsRouter);
 adminRouter.use("/", adminCheckInRouter);
 apiRouter.use("/admin", adminRouter);

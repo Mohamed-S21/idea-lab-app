@@ -2,7 +2,9 @@
 import { Router } from "express";
 import { prisma } from "../db/prisma.js";
 import { requireAuth } from "../middleware/auth.js";
-import { notFound } from "../utils/AppError.js";
+import { AppError, notFound } from "../utils/AppError.js";
+import { env } from "../config/env.js";
+import { eventToIcs } from "../utils/calendar.js";
 import { parseId } from "../utils/validation.js";
 import { sortEvents, toEventResponse } from "../utils/events.js";
 import {
@@ -59,4 +61,24 @@ eventsRouter.post("/:id/registration", requireAuth, async (req, res) => {
 eventsRouter.delete("/:id/registration", requireAuth, async (req, res) => {
   await cancelRegistration(req.user.id, parseId(req.params.id));
   res.json({ status: "CANCELLED" });
+});
+
+// GET /api/events/:id/calendar.ics?lang=fr -> "Add to my calendar" file
+eventsRouter.get("/:id/calendar.ics", async (req, res) => {
+  const id = parseId(req.params.id);
+  const event = await prisma.event.findFirst({ where: { id, ...VISIBLE } });
+  if (!event) throw notFound("Event");
+  if (!event.startsAt) throw new AppError(409, "DATE_NOT_SET", "The date of this event is not known yet.");
+
+  // The admin's text in the chosen language, or the other one if it is empty.
+  const fr = req.query.lang === "fr";
+  const pick = (en, frText) => ((fr ? frText : en) || (fr ? en : frText));
+  const ics = eventToIcs(event, {
+    title: pick(event.titleEn, event.titleFr),
+    description: pick(event.descriptionEn, event.descriptionFr),
+    url: `${env.clientUrl}/events/${event.id}`,
+  });
+  res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="idea-lab-event-${event.id}.ics"`);
+  res.send(ics);
 });
