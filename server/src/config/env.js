@@ -22,10 +22,18 @@ function number(name, fallback) {
 
 const isProduction = process.env.NODE_ENV === "production";
 
+// "client-bay-theta-44.vercel.app" -> "https://client-bay-theta-44.vercel.app".
+// The links in emails and QR codes need the full address, and a forgotten
+// "https://" in the dashboard must not break them. No "/" at the end.
+function siteUrl(value) {
+  const url = (value || "http://localhost:5173").trim().replace(/\/+$/, "");
+  return /^https?:\/\//.test(url) ? url : `${isProduction ? "https" : "http"}://${url}`;
+}
+
 export const env = {
   isProduction,
   port: number("PORT", 4000),
-  clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
+  clientUrl: siteUrl(process.env.CLIENT_URL),
 
   databaseUrl: required("DATABASE_URL"),
   databaseCaPath: process.env.DATABASE_CA_PATH || "./certs/supabase-ca.crt",
