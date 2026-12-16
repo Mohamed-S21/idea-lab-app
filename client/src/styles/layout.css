@@ -209,3 +209,149 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Dashboard: panel on the left, page on the right ---------- */
+
+.header-button-strong {
+  color: var(--color-primary);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  font-weight: bold;
+}
+
+.dashboard-shell {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  min-height: calc(100vh - 76px);
+}
+
+.dashboard-panel {
+  background-color: #10163f; /* a darker blue than the header */
+  color: var(--color-white);
+  padding: 1.25rem 0;
+}
+
+/* The panel stays visible while the page scrolls (on a computer).
+   If it is taller than the screen, it scrolls by itself, so "Log out" is always reachable. */
+.panel-nav {
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+}
+
+.panel-user {
+  margin: 0 1.25rem 1rem;
+  font-weight: bold;
+}
+
+.panel-user span {
+  display: block;
+  font-weight: normal;
+  font-size: 0.85rem;
+  color: var(--color-accent);
+}
+
+.panel-title {
+  margin: 1rem 1.25rem 0.35rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.panel-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.panel-links a {
+  display: block;
+  padding: 0.55rem 1.25rem;
+  color: var(--color-white);
+  text-decoration: none;
+  border-left: 4px solid transparent;
+}
+
+.panel-links a:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+/* The page we are on: yellow bar and lighter background (like the header). */
+.panel-links a.active {
+  background-color: rgba(253, 192, 33, 0.15);
+  border-left-color: var(--color-accent);
+  color: var(--color-accent);
+  font-weight: bold;
+}
+
+.panel-logout {
+  margin: 1.5rem 1.25rem 0;
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  color: var(--color-white);
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.panel-logout:hover {
+  color: var(--color-primary);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.panel-toggle {
+  display: none;
+}
+
+.dashboard-content {
+  min-width: 0; /* lets wide tables scroll inside their box instead of the page */
+}
+
+.panel-links a:focus-visible,
+.panel-logout:focus-visible,
+.panel-toggle:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+}
+
+@media (max-width: 800px) {
+  .dashboard-shell {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .dashboard-panel {
+    padding: 0.75rem 0;
+  }
+
+  .panel-user {
+    margin-bottom: 0.5rem;
+  }
+
+  .panel-toggle {
+    display: block;
+    margin: 0 1.25rem;
+    padding: 0.35rem 0.9rem;
+    font: inherit;
+    color: var(--color-white);
+    background: transparent;
+    border: 2px solid var(--color-white);
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  .panel-nav {
+    display: none;
+    position: static;
+    max-height: none;
+  }
+
+  .panel-nav.open {
+    display: block;
+    padding-bottom: 0.75rem;
+  }
+}

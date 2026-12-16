@@ -1,7 +1,9 @@
-// Top bar (same look as my midterm): logo, navigation, language button, account.
+// Top bar (same look as my midterm): logo, the pages of the site, language button,
+// and ONE account button: "Log in" for visitors, "Dashboard" for members.
+// Everything personal (my space, admin, log out) is in the dashboard's left panel.
 // On a small screen the links are hidden behind a "Menu" button.
 import { useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router";
+import { Link, NavLink } from "react-router";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { api } from "../api/client.js";
@@ -17,10 +19,9 @@ const PUBLIC_LINKS = [
 ];
 
 export function Header() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { language, setLanguage, t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
-  const navigate = useNavigate();
 
   function closeMenu() {
     setMenuOpen(false);
@@ -37,17 +38,7 @@ export function Header() {
     }
   }
 
-  // Leave the page first: if we stayed on a protected page (like /admin),
-  // its guard would send us to /login as soon as the user becomes null.
-  async function handleLogout() {
-    closeMenu();
-    navigate("/");
-    await logout();
-  }
-
-  const links = [...PUBLIC_LINKS];
-  if (user) links.push({ to: "/ideas", label: "nav.ideas" }, { to: "/dashboard", label: "nav.dashboard" });
-  if (user?.role === "ADMIN") links.push({ to: "/admin", label: "nav.admin" });
+  const links = PUBLIC_LINKS;
 
   return (
     <header className="site-header">
@@ -92,9 +83,9 @@ export function Header() {
               {t("common.languageButton")}
             </button>
             {user ? (
-              <button type="button" className="header-button" onClick={handleLogout}>
-                {t("nav.logout")}
-              </button>
+              <Link to={user.role === "ADMIN" ? "/admin" : "/dashboard"} className="header-button header-button-strong" onClick={closeMenu}>
+                {t("nav.dashboardButton")}
+              </Link>
             ) : (
               <Link to="/login" className="header-button" onClick={closeMenu}>
                 {t("nav.login")}

@@ -1,6 +1,7 @@
 // All the pages of the app and who may see them.
 import { Navigate, Route, Routes } from "react-router";
 import { Layout } from "./components/Layout.jsx";
+import { DashboardLayout } from "./components/DashboardLayout.jsx";
 import { RequireAdmin, RequireAuth } from "./auth/RouteGuards.jsx";
 import { HomePage } from "./pages/public/HomePage.jsx";
 import { AboutPage } from "./pages/public/AboutPage.jsx";
@@ -64,45 +65,47 @@ export function App() {
         <Route path="join" element={<JoinPage />} />
         <Route path="apply" element={<Navigate to="/join" replace />} />
 
-        {/* Logged-in members */}
+        {/* Logged-in members. The dashboard pages share the panel on the left. */}
         <Route element={<RequireAuth />}>
-          <Route path="dashboard" element={<DashboardPage />} />
-          <Route path="account" element={<AccountPage />} />
-          <Route path="forms" element={<FormsPage />} />
-          <Route path="forms/:id" element={<FormPage />} />
-          <Route path="quizzes" element={<QuizzesPage />} />
-          <Route path="quizzes/:id" element={<QuizPlayPage />} />
-          <Route path="ideas" element={<IdeasPage />} />
           {/* Opened by scanning a member's QR code; the page itself checks the admin role. */}
           <Route path="check-in/:token" element={<CheckInPage />} />
-        </Route>
+          <Route element={<DashboardLayout />}>
+            <Route path="dashboard" element={<DashboardPage />} />
+            <Route path="account" element={<AccountPage />} />
+            <Route path="forms" element={<FormsPage />} />
+            <Route path="forms/:id" element={<FormPage />} />
+            <Route path="quizzes" element={<QuizzesPage />} />
+            <Route path="quizzes/:id" element={<QuizPlayPage />} />
+            <Route path="ideas" element={<IdeasPage />} />
 
-        {/* Admins only */}
-        <Route element={<RequireAdmin />}>
-          <Route path="admin" element={<AdminHomePage />} />
-          <Route path="admin/events" element={<AdminEventsPage />} />
-          <Route path="admin/events/new" element={<AdminEventFormPage />} />
-          <Route path="admin/events/:id" element={<AdminEventFormPage />} />
-          <Route path="admin/positions" element={<AdminPositionsPage />} />
-          <Route path="admin/positions/new" element={<AdminPositionPage />} />
-          <Route path="admin/positions/:id" element={<AdminPositionPage />} />
-          <Route path="admin/applications" element={<Navigate to="/admin/positions" replace />} />
-          <Route path="admin/announcements" element={<AdminAnnouncementsPage />} />
-          <Route path="admin/announcements/new" element={<AdminAnnouncementFormPage />} />
-          <Route path="admin/announcements/:id" element={<AdminAnnouncementFormPage />} />
-          <Route path="admin/members" element={<AdminMembersPage />} />
-          <Route path="admin/emails" element={<AdminEmailsPage />} />
-          <Route path="admin/gallery" element={<AdminGalleryPage />} />
-          <Route path="admin/content" element={<AdminContentPage />} />
-          <Route path="admin/forms" element={<AdminFormsPage />} />
-          <Route path="admin/forms/new" element={<AdminFormEditPage />} />
-          <Route path="admin/forms/:id" element={<AdminFormEditPage />} />
-          <Route path="admin/forms/:id/responses" element={<AdminFormResponsesPage />} />
-          <Route path="admin/quizzes" element={<AdminQuizzesPage />} />
-          <Route path="admin/quizzes/new" element={<AdminQuizEditPage />} />
-          <Route path="admin/quizzes/:id" element={<AdminQuizEditPage />} />
-          <Route path="admin/quizzes/:id/live" element={<AdminQuizLivePage />} />
-          <Route path="admin/stats" element={<AdminStatsPage />} />
+            {/* Admins only */}
+            <Route element={<RequireAdmin />}>
+              <Route path="admin" element={<AdminHomePage />} />
+              <Route path="admin/events" element={<AdminEventsPage />} />
+              <Route path="admin/events/new" element={<AdminEventFormPage />} />
+              <Route path="admin/events/:id" element={<AdminEventFormPage />} />
+              <Route path="admin/positions" element={<AdminPositionsPage />} />
+              <Route path="admin/positions/new" element={<AdminPositionPage />} />
+              <Route path="admin/positions/:id" element={<AdminPositionPage />} />
+              <Route path="admin/applications" element={<Navigate to="/admin/positions" replace />} />
+              <Route path="admin/announcements" element={<AdminAnnouncementsPage />} />
+              <Route path="admin/announcements/new" element={<AdminAnnouncementFormPage />} />
+              <Route path="admin/announcements/:id" element={<AdminAnnouncementFormPage />} />
+              <Route path="admin/members" element={<AdminMembersPage />} />
+              <Route path="admin/emails" element={<AdminEmailsPage />} />
+              <Route path="admin/gallery" element={<AdminGalleryPage />} />
+              <Route path="admin/content" element={<AdminContentPage />} />
+              <Route path="admin/forms" element={<AdminFormsPage />} />
+              <Route path="admin/forms/new" element={<AdminFormEditPage />} />
+              <Route path="admin/forms/:id" element={<AdminFormEditPage />} />
+              <Route path="admin/forms/:id/responses" element={<AdminFormResponsesPage />} />
+              <Route path="admin/quizzes" element={<AdminQuizzesPage />} />
+              <Route path="admin/quizzes/new" element={<AdminQuizEditPage />} />
+              <Route path="admin/quizzes/:id" element={<AdminQuizEditPage />} />
+              <Route path="admin/quizzes/:id/live" element={<AdminQuizLivePage />} />
+              <Route path="admin/stats" element={<AdminStatsPage />} />
+            </Route>
+          </Route>
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />
