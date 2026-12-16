@@ -5,7 +5,9 @@ Web platform for **DAUST IDEA LAB**, the innovation club of DAUST
 
 Live site: https://client-bay-theta-44.vercel.app
 
-The whole interface is available in **English and French** (the language follows the browser; the EN/FR button saves the choice).
+The whole interface is available in **English and French** (the language follows the browser; the FR/EN button saves the choice).
+
+The header only shows the pages of the site, the FR/EN button and one account button: **Log in** for visitors, **Dashboard** for members. Everything personal is in the dashboard, which has a panel on the left with "My space" and, for admins, every administration section (on a phone the panel opens with a "Sections" button).
 
 ![Home page](docs/screenshots/home.png)
 
@@ -27,6 +29,7 @@ The whole interface is available in **English and French** (the language follows
 - Idea board: share project ideas and vote.
 
 **Admins (CMS)**
+- An overview dashboard: key numbers, quick actions, upcoming events (registered, waiting list, checklist, teams), a "to prepare" list computed from the data (missing date or place, no checklist, event in 7 days, upload deadline, quiz still live, drafts, open forms, emails running low, applications to review) and the recent activity (registrations, new members, announcements, emails, ideas).
 - Events with all fields, pictures, teams, upload deadline, checklist; registrations and documents.
 - Event day: check-in by scanning the member's QR code, or by email / member code.
 - Club roles and applications; members (search, deactivate, admin role, CSV; the last admin is protected).
@@ -42,9 +45,9 @@ The whole interface is available in **English and French** (the language follows
 |---|---|
 | ![Events](docs/screenshots/events.png) | ![Idea board](docs/screenshots/ideas.png) |
 
-| Administration | Quiz projector screen |
+| Admin overview | Quiz projector screen |
 |---|---|
-| ![Administration](docs/screenshots/admin.png) | ![Quiz live screen](docs/screenshots/quiz-live.png) |
+| ![Admin overview](docs/screenshots/admin.png) | ![Quiz live screen](docs/screenshots/quiz-live.png) |
 
 *Screenshots taken with fictional demo accounts ("Demo"); the numbers on the admin page include them.*
 
@@ -90,6 +93,11 @@ In development, Vite forwards `/api` to the Express server, so the browser sees 
 - **Render** (root directory `server`): build `npm ci && npm run build` (runs `prisma migrate deploy`), start `npm start`, environment variables from `server/.env.example`.
 - **Vercel** (root directory `client`): `client/vercel.json` forwards `/api/:path*` to Render, serves `index.html` for every other path and adds the security headers.
 
+## Demo content
+
+- `npm run db:seed:demo` creates 10 fictional members (last name "Demo", `isDemo`), and `npm run db:demo:clear` removes them. Demo accounts never receive emails.
+- The live site also has a demo announcement, an open form ("What should we do next?") and a quiz left as a draft, ready to be run live from **Live quizzes → Live screen**.
+
 ## Security choices
 
 - **Sessions**: stored in the database (express-session + a small Prisma store); new session id at login; cookie `httpOnly`, `sameSite: lax`, `secure` in production; logged out after 2 hours without activity.
@@ -109,6 +117,6 @@ Each phase was tested against the real API (locally through the Vite proxy and o
 
 ## Known limits
 
-- Without a verified email domain, Resend only delivers to the address of the Resend account.
+- Without a verified email domain, Resend only delivers to the address of the Resend account (`onboarding@resend.dev` as sender). To email every member, verify a domain in Resend and set `EMAIL_FROM` to an address of that domain.
 - The development computer and the live site share one Supabase project.
 - `npm audit` reports 3 issues in a dependency of the Prisma command-line tool; the only fix is a major downgrade of Prisma, so it is not applied.
